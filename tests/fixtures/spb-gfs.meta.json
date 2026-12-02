@@ -1,0 +1,5 @@
+{
+  "url": "https://api.open-meteo.com/v1/gfs?latitude=59.9343&longitude=30.3351&models=gfs_global&hourly=precipitation_probability&wind_speed_unit=ms&timezone=Europe%2FMoscow&start_hour=2026-12-02T00%3A00&end_hour=2026-12-09T00%3A00&current=temperature_2m%2Capparent_temperature%2Crelative_humidity_2m%2Cpressure_msl%2Cwind_speed_10m%2Cwind_direction_10m%2Cwind_gusts_10m%2Cprecipitation",
+  "fetchedAt": "2026-12-02T15:18:12.953Z",
+  "status": 200
+}

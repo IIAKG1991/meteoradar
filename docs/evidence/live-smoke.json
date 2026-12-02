@@ -1,0 +1,44 @@
+[
+  {
+    "id": "moscow",
+    "status": 200,
+    "fetchedAt": "2026-12-02T15:54:49.474Z",
+    "currentValidAt": "2026-12-02T15:45:00.000Z",
+    "models": [
+      {
+        "id": "ecmwf_ifs025",
+        "hours": 169
+      },
+      {
+        "id": "icon_global",
+        "hours": 169
+      },
+      {
+        "id": "gfs_global",
+        "hours": 169
+      }
+    ],
+    "probability": "GEFS"
+  },
+  {
+    "id": "spb",
+    "status": 200,
+    "fetchedAt": "2026-12-02T15:54:49.868Z",
+    "currentValidAt": "2026-12-02T15:45:00.000Z",
+    "models": [
+      {
+        "id": "ecmwf_ifs025",
+        "hours": 169
+      },
+      {
+        "id": "icon_global",
+        "hours": 169
+      },
+      {
+        "id": "gfs_global",
+        "hours": 169
+      }
+    ],
+    "probability": "GEFS"
+  }
+]

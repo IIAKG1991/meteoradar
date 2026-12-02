@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import React from "react";
+import { it, expect, vi, afterEach } from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  cleanup,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import "@testing-library/jest-dom/vitest";
+import { App } from "../src/App";
+import {
+  normalizeModels,
+  normalizeAux,
+  LOCATIONS,
+  type Bundle,
+} from "../src/weather";
+import forecast from "./fixtures/moscow-forecast.json";
+import aux from "./fixtures/moscow-gfs.json";
+const fetchedAt = "2026-12-02T15:00:00Z";
+const data: Bundle = {
+  version: 1,
+  location: LOCATIONS[0],
+  fetchedAt,
+  status: "fresh",
+  ageSeconds: 0,
+  hourlyModels: normalizeModels(forecast, fetchedAt),
+  ...normalizeAux(aux, fetchedAt),
+  errors: [],
+};
+function mount() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <App now={new Date(fetchedAt)} />
+    </QueryClientProvider>,
+  );
+}
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+it("shows truthful location, current, provenance and keyboard-native time/metric controls without refetching", async () => {
+  const fetcher = vi.fn(async () => Response.json(data));
+  vi.stubGlobal("fetch", fetcher);
+  mount();
+  expect(
+    await screen.findByText("Текущая модельная оценка"),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/Проверочная точка города/)).toBeInTheDocument();
+  expect(screen.getAllByText(/900/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/GEFS/).length).toBeGreaterThan(0);
+  fireEvent.change(screen.getByLabelText("Показатель"), {
+    target: { value: "wind_speed_10m" },
+  });
+  fireEvent.change(screen.getByLabelText("Час прогноза"), {
+    target: { value: "2" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "7 дней" }));
+  expect(
+    screen.getByRole("table", { name: "Суточное сравнение" }),
+  ).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  fireEvent.change(screen.getByLabelText("Тема"), {
+    target: { value: "dark" },
+  });
+  expect(document.documentElement.dataset.theme).toBe("dark");
+});
+it("shows partial/null without turning it into zero, and renders no synthetic current", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        ...data,
+        status: "partial",
+        current: null,
+        probability: null,
+      }),
+    ),
+  );
+  mount();
+  expect(
+    await screen.findByText(/Часть данных недоступна/),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Текущая оценка недоступна")).toBeInTheDocument();
+});
+it("shows 429 and disables immediate manual retries", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response("{}", { status: 429, headers: { "Retry-After": "60" } }),
+    ),
+  );
+  mount();
+  expect(await screen.findByRole("alert")).toHaveTextContent(/429/);
+  expect(screen.getByRole("button", { name: "Обновить" })).toBeDisabled();
+});
+it("changes city only after debounce and preserves selection locally", async () => {
+  const fetcher = vi.fn(async (input: string) =>
+    Response.json({
+      ...data,
+      location: input.includes("spb") ? LOCATIONS[1] : LOCATIONS[0],
+    }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  fireEvent.change(screen.getByLabelText("Город"), {
+    target: { value: "spb" },
+  });
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  expect(localStorage.getItem("meteoradar.location")).toBe("spb");
+});
+it("marks client-held data stale from fetched time even when transport said fresh", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json({ ...data, fetchedAt: "2026-12-02T14:00:00Z" }),
+  );
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  expect(screen.getByRole("status")).toHaveTextContent(/Устаревший прогноз/);
+});
+it("keeps hourly probability visible when all deterministic models are unavailable", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json({ ...data, status: "partial", hourlyModels: null }),
+  );
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  expect(
+    screen.getByRole("table", { name: "Почасовое сравнение" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Вероятность GEFS · предыдущий час"),
+  ).toBeInTheDocument();
+});
