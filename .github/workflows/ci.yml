@@ -53,4 +53,4 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: Browser tests (recorded fixtures only)
-        run: npm run test:e2e -- tests/e2e/weather.spec.ts --max-failures=1
+        run: npm run test:e2e -- tests/e2e/weather.spec.ts tests/e2e/delivery.spec.ts --max-failures=1

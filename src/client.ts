@@ -96,6 +96,10 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public retryAt = 0,
+    public delivery: DeliveryMetadata = {
+      retryNotBefore: retryAt,
+      degradationReasons: [],
+    },
   ) {
     super(message);
   }
@@ -123,7 +127,7 @@ async function database(): Promise<IDBDatabase> {
     r.onblocked = () => reject(Error("Storage blocked"));
   });
 }
-async function stored(id: string, value?: Bundle): Promise<Bundle | undefined> {
+async function stored(id: string, value?: unknown): Promise<unknown> {
   if (typeof indexedDB === "undefined") return undefined;
   let db: IDBDatabase | undefined;
   try {
@@ -148,57 +152,138 @@ async function stored(id: string, value?: Bundle): Promise<Bundle | undefined> {
     db?.close();
   }
 }
-export async function fetchForecast(id: string): Promise<Bundle> {
+
+export type DeliveryMetadata = {
+  retryNotBefore: number;
+  degradationReasons: string[];
+};
+export type DeliveredBundle = Bundle & { delivery: DeliveryMetadata };
+const deliverySchema = z.object({
+  retryNotBefore: z.number().finite().min(0).max(8.64e15),
+  degradationReasons: z.array(z.string()).max(24),
+});
+function deadline(header: string | null, now: number): number | undefined {
+  if (!header?.trim()) return undefined;
+  const h = header.trim();
+  const value = /^\d+$/.test(h)
+    ? now + Number(h) * 1000
+    : /^[A-Za-z]{3}, .* GMT$/.test(h)
+      ? Date.parse(h)
+      : NaN;
+  return Number.isFinite(value) && value <= 8.64e15
+    ? Math.max(0, value > now ? value : 0)
+    : undefined;
+}
+export async function fetchForecast(id: string): Promise<DeliveredBundle> {
+  let cached: Bundle | undefined;
+  let delivery: DeliveryMetadata = {
+    retryNotBefore: 0,
+    degradationReasons: [],
+  };
+  const raw = await stored(id);
+  if (raw && typeof raw === "object") {
+    const entry = raw as { bundle?: unknown; delivery?: unknown };
+    const metadata = deliverySchema.safeParse(entry.delivery);
+    if (metadata.success) delivery = metadata.data;
+    try {
+      cached = parseBundle(entry.bundle ?? raw, id);
+    } catch {
+      /* Ignore corrupt or old data, not a valid cooldown. */
+    }
+  }
+  const fallback = (): DeliveredBundle | undefined => {
+    const age = cached
+      ? Math.max(
+          cached.ageSeconds,
+          Math.floor((Date.now() - Date.parse(cached.fetchedAt)) / 1000),
+        )
+      : Infinity;
+    if (cached && Date.parse(cached.fetchedAt) <= Date.now() && age <= 21600)
+      return { ...cached, status: "stale", ageSeconds: age, delivery };
+  };
+  if (delivery.retryNotBefore > Date.now()) {
+    const data = fallback();
+    if (data) return data;
+    throw new ApiError(
+      "Ограничение источника. Подождите перед обновлением.",
+      delivery.retryNotBefore,
+      delivery,
+    );
+  }
   try {
     const r = await fetch(
       "/api/v1/forecast?locationId=" + encodeURIComponent(id),
       { signal: AbortSignal.timeout(20000) },
     );
+    const now = Date.now();
+    const headerDeadline = deadline(r.headers.get("Retry-After"), now);
+    delivery = {
+      retryNotBefore: headerDeadline ?? 0,
+      degradationReasons: [],
+    };
     if (!r.ok) {
-      const retry = Number(r.headers.get("Retry-After"));
+      delivery.degradationReasons = ["http_" + r.status];
+      const body = bundleSchema
+        .pick({ errors: true })
+        .safeParse(await r.json().catch(() => undefined));
+      if (body.success) {
+        for (const e of body.data.errors) {
+          delivery.degradationReasons.push(e.product + ":" + e.code);
+          const t = now + (e.retryAfter ?? 0) * 1000;
+          if (e.retryAfter !== undefined && Number.isFinite(t) && t <= 8.64e15)
+            delivery.retryNotBefore = Math.max(
+              delivery.retryNotBefore,
+              t > now ? t : 0,
+            );
+        }
+      }
+      if (
+        r.status === 429 &&
+        headerDeadline === undefined &&
+        !delivery.retryNotBefore
+      )
+        delivery.retryNotBefore = now + 60000;
       throw new ApiError(
         r.status === 429
           ? "429 · Лимит источника. Подождите перед обновлением."
           : "Источник временно недоступен. Попробуйте позже.",
-        r.status === 429
-          ? Date.now() +
-              Math.max(60, Number.isFinite(retry) ? retry : 60) * 1000
-          : 0,
+        delivery.retryNotBefore,
+        delivery,
       );
     }
     const data = parseBundle(await r.json(), id);
-    await stored(id, data);
-    return data;
+    delivery.degradationReasons = [
+      ...(data.status === "fresh" ? [] : [data.status]),
+      ...data.errors.map((e) => e.product + ":" + e.code),
+    ];
+    for (const e of data.errors)
+      if (e.retryAfter !== undefined) {
+        const t = now + e.retryAfter * 1000;
+        if (Number.isFinite(t) && t <= 8.64e15)
+          delivery.retryNotBefore = Math.max(delivery.retryNotBefore, t);
+      }
+    await stored(id, { bundle: data, delivery });
+    return { ...data, delivery };
   } catch (error) {
-    const raw = await stored(id);
-    let cached: Bundle | undefined;
-    try {
-      if (raw) cached = parseBundle(raw, id);
-    } catch {
-      /* Ignore corrupt persisted data. */
-    }
-    const age = cached
-      ? Math.floor((Date.now() - Date.parse(cached.fetchedAt)) / 1000)
-      : Infinity;
-    if (
-      cached?.version === 1 &&
-      cached.location.id === id &&
-      age >= 0 &&
-      age <= 21600
-    )
-      return {
-        ...cached,
-        status: "stale",
-        ageSeconds: age,
-        errors: [
-          ...cached.errors,
-          { product: "hourlyModels", code: "offline_cache" },
-        ],
-      };
+    if (!(error instanceof ApiError))
+      delivery.degradationReasons = ["network_or_invalid_response"];
+    delivery = {
+      ...delivery,
+      degradationReasons: [...delivery.degradationReasons, "offline_cache"],
+    };
+    const data = fallback();
+    if (!data)
+      delivery.degradationReasons = delivery.degradationReasons.filter(
+        (r) => r !== "offline_cache",
+      );
+    await stored(id, { bundle: cached ?? null, delivery });
+    if (data) return data;
     throw error instanceof ApiError
-      ? error
+      ? new ApiError(error.message, delivery.retryNotBefore, delivery)
       : new ApiError(
           "Нет связи с источником. Сохранённый прогноз отсутствует или старше 6 часов.",
+          delivery.retryNotBefore,
+          delivery,
         );
   }
 }

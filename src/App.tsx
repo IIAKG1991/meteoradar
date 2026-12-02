@@ -331,14 +331,18 @@ export function App({ now = new Date() }: { now?: Date }) {
     refetchOnMount: false,
   });
   const error = query.error instanceof ApiError ? query.error : null;
+  const retryNotBefore = Math.max(
+    error?.retryAt ?? 0,
+    query.data?.delivery.retryNotBefore ?? 0,
+  );
   useEffect(() => {
-    if (!error?.retryAt) return;
+    if (retryNotBefore <= Date.now()) return;
     const timer = setTimeout(
       () => setClock(Date.now()),
-      Math.max(0, error.retryAt - Date.now()) + 100,
+      Math.min(2147483647, Math.max(0, retryNotBefore - Date.now()) + 100),
     );
     return () => clearTimeout(timer);
-  }, [error]);
+  }, [retryNotBefore, clock]);
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 60000);
     return () => clearInterval(timer);
@@ -474,13 +478,20 @@ export function App({ now = new Date() }: { now?: Date }) {
               disabled={
                 query.isFetching ||
                 location !== active ||
-                Boolean(error?.retryAt && error.retryAt > clock)
+                retryNotBefore > Math.max(clock, Date.now())
               }
               onClick={() => void query.refetch()}
             >
               Обновить
             </button>
           </div>
+          {retryNotBefore > Math.max(clock, Date.now()) && (
+            <p className="notice">
+              Обновление доступно не ранее{" "}
+              {dateTime(new Date(retryNotBefore).toISOString())} МСК.
+              Автоматического запроса не будет.
+            </p>
+          )}
           {query.error && (
             <p role="alert" className="notice">
               {query.error.message}
