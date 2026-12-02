@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FeatureCollection, Polygon, MultiPolygon } from "geojson";
-import { LOCATIONS, METRICS, type Metric } from "./weather";
+import { LOCATIONS, METRICS, type Metric, type Summary } from "./weather";
+import { WeatherPoint, MapLegend, mapUnit } from "./MapWeather";
 type Geography = FeatureCollection<
   Polygon | MultiPolygon,
   { id: string; name: string; cityId: string }
@@ -15,6 +16,7 @@ export function DistrictMap({
   value,
   n,
   pending,
+  direction,
 }: {
   cityId: string;
   locationId: string;
@@ -25,6 +27,7 @@ export function DistrictMap({
   value: number | null;
   n: number;
   pending: boolean;
+  direction: Summary | null;
 }) {
   const [geo, setGeo] = useState<Geography | null>(null),
     [failed, setFailed] = useState(false);
@@ -98,8 +101,8 @@ export function DistrictMap({
   const move = (x: number, y: number) =>
     setView((v) => ({
       ...v,
-      x: Math.max(-760, Math.min(760, v.x + x)),
-      y: Math.max(-360, Math.min(360, v.y + y)),
+      x: Math.max(-3040, Math.min(3040, v.x + x)),
+      y: Math.max(-1440, Math.min(1440, v.y + y)),
     }));
   const zoom = (factor: number) =>
     setView((v) => ({ ...v, zoom: Math.max(1, Math.min(8, v.zoom * factor)) }));
@@ -126,6 +129,19 @@ export function DistrictMap({
           </button>
           <button onClick={() => zoom(1 / 1.5)} aria-label="Отдалить карту">
             −
+          </button>
+          <button
+            disabled={!marker}
+            onClick={() => {
+              if (marker)
+                setView({
+                  zoom: 3,
+                  x: (380 - marker[0]) * 3,
+                  y: (180 - marker[1]) * 3,
+                });
+            }}
+          >
+            К выбранной точке
           </button>
           <button onClick={() => setView({ zoom: 1, x: 0, y: 0 })}>
             Весь город
@@ -214,6 +230,7 @@ export function DistrictMap({
             }}
           >
             <g
+              className="map-viewport"
               transform={`translate(${380 + view.x} ${180 + view.y}) scale(${view.zoom}) translate(-380 -180)`}
             >
               {shapes.paths.map((p) => (
@@ -233,19 +250,22 @@ export function DistrictMap({
                 </path>
               ))}
               {marker && (
-                <circle
-                  cx={marker[0]}
-                  cy={marker[1]}
-                  r={5 / view.zoom}
-                  className="map-marker"
+                <g
+                  transform={`translate(${marker[0]} ${marker[1]}) scale(${1 / view.zoom})`}
                 >
-                  <title>Точка: {point?.name}</title>
-                </circle>
+                  <WeatherPoint
+                    metric={metric}
+                    value={value}
+                    direction={direction}
+                    pending={pending}
+                  />
+                </g>
               )}
             </g>
           </svg>
         </div>
       )}
+      <MapLegend metric={metric} />
       <p aria-live="polite" className="map-reading">
         {point?.name} ·{" "}
         {time
@@ -260,8 +280,26 @@ export function DistrictMap({
             ? "нет данных"
             : value.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) +
               " " +
-              METRICS[metric].unit}{" "}
+              mapUnit(metric)}{" "}
         · N={pending ? 0 : n}
+        {!pending &&
+          (metric === "wind_speed_10m" || metric === "wind_direction_10m") && (
+            <span>
+              {" "}
+              ·{" "}
+              {direction?.windState === "calm"
+                ? "Штиль: направление не определено"
+                : direction?.windState === "cancelled"
+                  ? "Компенсация: направление не определено"
+                  : direction?.median != null
+                    ? "Направление откуда: " +
+                      direction.median.toLocaleString("ru-RU", {
+                        maximumFractionDigits: 1,
+                      }) +
+                      "°; стрелка показывает куда"
+                    : "Направление недоступно"}
+            </span>
+          )}
       </p>
       <p className="muted">
         Нейтральные границы — не погодная заливка. Значение относится только к

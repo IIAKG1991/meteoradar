@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DistrictMap } from "./DistrictMap";
+import { districtCount } from "./MapWeather";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchForecast, setting, saveSetting } from "./client";
 import {
@@ -230,8 +231,12 @@ function Provenance({ data }: { data: Bundle }) {
       </dl>
       <p>
         Координаты ответа — метаданные пакета, не подтверждение отдельного узла
-        каждой модели. Проверочная точка: {data.location.latitude},{" "}
-        {data.location.longitude}; районного каталога пока нет.
+        каждой модели.{" "}
+        {data.location.id.startsWith("osm-")
+          ? "Внутренняя расчётная точка района"
+          : "Проверочная точка города"}
+        : {data.location.latitude}, {data.location.longitude}. География OSM
+        provisional; официальная сверка не завершена.
       </p>
       <ul>
         {FAMILIES.map((m) => (
@@ -288,13 +293,14 @@ export function App({ now = new Date() }: { now?: Date }) {
   });
   const [search, setSearch] = useState("");
   const cityId = LOCATIONS.find((l) => l.id === location)!.cityId;
-  const districtOptions = DISTRICTS.filter(
-    (l) =>
-      l.cityId === cityId &&
-      (l.id === location ||
-        l.name
-          .toLocaleLowerCase("ru")
-          .includes(search.toLocaleLowerCase("ru"))),
+  const cityDistricts = DISTRICTS.filter((l) => l.cityId === cityId);
+  const matches = cityDistricts.filter((l) =>
+    l.name
+      .toLocaleLowerCase("ru")
+      .includes(search.trim().toLocaleLowerCase("ru")),
+  );
+  const districtOptions = cityDistricts.filter(
+    (l) => l.id === location || matches.includes(l),
   );
   const [active, setActive] = useState(location),
     [theme, setTheme] = useState(() => setting("theme", "system")),
@@ -432,8 +438,9 @@ export function App({ now = new Date() }: { now?: Date }) {
               </label>
             </div>
             <p className="muted">
-              {districtOptions.length} районов в списке · границы и внутренние
-              точки из OSM
+              Найдено {matches.length} из {cityDistricts.length} ·{" "}
+              {matches.length} {districtCount(matches.length)} по запросу.
+              Выбранная точка сохраняется, даже если не совпадает с поиском.
             </p>
           </section>
           <DistrictMap
@@ -446,7 +453,10 @@ export function App({ now = new Date() }: { now?: Date }) {
             time={time}
             value={values?.[metric].median ?? null}
             n={values?.[metric].n ?? 0}
-            pending={location !== active || data?.location.id !== location}
+            direction={values?.wind_direction_10m ?? null}
+            pending={
+              !time || location !== active || data?.location.id !== location
+            }
           />
           <div className="status-row">
             <p role="status">

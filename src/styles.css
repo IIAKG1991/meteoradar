@@ -648,3 +648,46 @@ footer {
     min-width: 0;
   }
 }
+
+.marker-value {
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.marker-symbol {
+  font-size: 22px;
+  font-weight: 700;
+}
+.map-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+.map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.map-legend svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.map-buttons button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .weather-point {
+    transform: scale(1.8);
+  }
+  .controls select,
+  .controls input {
+    min-height: 44px;
+  }
+}

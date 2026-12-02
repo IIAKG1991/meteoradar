@@ -194,5 +194,44 @@ it("searches real districts and preserves city selection without fetching all di
     ).toHaveLength(2),
   );
   expect(screen.getByLabelText("Город")).toHaveValue("moscow");
-  expect(screen.getByText(/provisional/)).toBeInTheDocument();
+  expect(screen.getByText(/Каталог OSM provisional/)).toBeInTheDocument();
+});
+it("separates reference provenance from district provenance and counts actual search matches", async () => {
+  const fetcher = vi.fn(async (url: string) =>
+    Response.json({
+      ...data,
+      location:
+        LOCATIONS.find(
+          (l) =>
+            l.id ===
+            new URL(url, "http://localhost").searchParams.get("locationId"),
+        ) ?? LOCATIONS[0],
+    }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  expect(
+    screen.queryByText(/районного каталога пока нет/),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(/Проверочная точка города: 55/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Поиск района"), {
+    target: { value: "Кунцево" },
+  });
+  expect(screen.getByText(/Найдено 1 из 132/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Район или проверочная точка"), {
+    target: { value: "osm-226927" },
+  });
+  await waitFor(() =>
+    expect(
+      screen.getByText(/Внутренняя расчётная точка района:/),
+    ).toBeInTheDocument(),
+  );
+  fireEvent.change(screen.getByLabelText("Поиск района"), {
+    target: { value: "неттакогорайона" },
+  });
+  expect(screen.getByText(/Найдено 0 из 132/)).toBeInTheDocument();
+  expect(screen.getByLabelText("Район или проверочная точка")).toHaveValue(
+    "osm-226927",
+  );
 });

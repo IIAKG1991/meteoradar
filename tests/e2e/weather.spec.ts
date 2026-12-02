@@ -155,14 +155,22 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
     .selectOption("osm-226927");
   await expect.poll(() => requests).toBe(2);
   await expect(map.locator(".selected")).toHaveCount(1);
-  const transform = await map.locator("g").getAttribute("transform");
+  const transform = await map
+    .locator(".map-viewport")
+    .getAttribute("transform");
   await map.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(map.locator("g")).not.toHaveAttribute("transform", transform!);
+  await expect(map.locator(".map-viewport")).not.toHaveAttribute(
+    "transform",
+    transform!,
+  );
   await page
     .getByRole("button", { name: "Приблизить карту", exact: true })
     .click();
-  await expect(map.locator("g")).toHaveAttribute("transform", /scale\(1.5\)/);
+  await expect(map.locator(".map-viewport")).toHaveAttribute(
+    "transform",
+    /scale\(1.5\)/,
+  );
   for (const metric of ["temperature_2m", "wind_speed_10m", "precipitation"])
     await page
       .getByRole("combobox", { name: "Слой карты", exact: true })
@@ -193,4 +201,107 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(accessibility.violations).toEqual([]);
+});
+
+test("point layers visualize selected-hour wind temperature and rain at 360px without extra requests", async ({
+  page,
+}, info) => {
+  let requests = 0;
+  const times = bundle
+    .hourlyModels!.models[0].hours.filter(
+      (h) => Date.parse(h.time) > Date.parse(fetchedAt),
+    )
+    .map((h) => h.time);
+  const hourlyModels = {
+    ...bundle.hourlyModels!,
+    models: bundle.hourlyModels!.models.map((m) => ({
+      ...m,
+      hours: m.hours.map((h) => ({
+        ...h,
+        values: {
+          ...h.values,
+          wind_speed_10m: 3,
+          wind_direction_10m: h.time === times[0] ? 0 : 90,
+          temperature_2m: h.time === times[0] ? -5 : 30,
+          precipitation: h.time === times[0] ? 0 : 7,
+        },
+      })),
+    })),
+  };
+  await page.route("**/api/v1/forecast?*", async (route) => {
+    requests++;
+    const id = new URL(route.request().url()).searchParams.get("locationId");
+    await route.fulfill({
+      json: {
+        ...bundle,
+        hourlyModels,
+        location: LOCATIONS.find((l) => l.id === id),
+      },
+    });
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Районы и точка прогноза" }),
+    glyph = map.locator(".weather-point");
+  await expect(glyph).toBeVisible();
+  await expect(glyph.locator(".marker-value")).toHaveText("-5 °C");
+  const cold = await glyph.locator("circle").getAttribute("fill");
+  const layer = page.getByRole("combobox", { name: "Слой карты", exact: true });
+  await layer.selectOption("wind_speed_10m");
+  await expect(glyph.locator(".wind-arrow")).toHaveAttribute(
+    "transform",
+    "rotate(180)",
+  );
+  await page.getByLabel("Час прогноза", { exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(glyph.locator(".wind-arrow")).toHaveAttribute(
+    "transform",
+    "rotate(270)",
+  );
+  await expect(map.locator(".map-reading")).toContainText("м/с");
+  await page
+    .getByRole("button", { name: "К выбранной точке", exact: true })
+    .click();
+  await expect(map.locator(".map-viewport")).toHaveAttribute(
+    "transform",
+    /scale\(3\)/,
+  );
+  await map.screenshot({ path: info.outputPath("wind-360.png") });
+  await layer.selectOption("temperature_2m");
+  await expect(glyph.locator("circle")).not.toHaveAttribute("fill", cold!);
+  await expect(glyph.locator(".marker-value")).toHaveText("30 °C");
+  await layer.selectOption("precipitation");
+  await expect(glyph.locator(".marker-value")).toHaveText("7 мм");
+  await expect(map.locator(".map-legend")).toContainText("не вероятность GEFS");
+  const wet = await glyph.locator("circle").getAttribute("fill");
+  await page.getByLabel("Час прогноза", { exact: true }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(glyph.locator("circle")).not.toHaveAttribute("fill", wet!);
+  await expect(glyph.locator(".marker-value")).toHaveText("0 мм");
+  expect(requests).toBe(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page
+    .getByRole("combobox", { name: "Тема", exact: true })
+    .selectOption("dark");
+  await layer.selectOption("precipitation");
+  await map.screenshot({ path: info.outputPath("rain-dark-360.png") });
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  expect(requests).toBe(1);
 });
