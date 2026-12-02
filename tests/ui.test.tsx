@@ -138,3 +138,24 @@ it("keeps hourly probability visible when all deterministic models are unavailab
     screen.getByText("Вероятность GEFS · предыдущий час"),
   ).toBeInTheDocument();
 });
+
+it("labels calm wind and actual model participants accessibly", async () => {
+  const bundle = structuredClone(data);
+  bundle.hourlyModels!.models = bundle.hourlyModels!.models.slice(0, 2);
+  bundle.hourlyModels!.models.forEach((m, i) =>
+    m.hours.forEach((h) => {
+      h.values.wind_speed_10m = 0.05;
+      h.values.wind_direction_10m = (i + 1) * 100;
+    }),
+  );
+  vi.stubGlobal("fetch", async () => Response.json(bundle));
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  fireEvent.change(screen.getByLabelText("Показатель"), {
+    target: { value: "wind_direction_10m" },
+  });
+  expect(
+    screen.getAllByText(/Штиль: направление не определено/).length,
+  ).toBeGreaterThan(0);
+  expect(screen.getByRole("img")).toHaveAccessibleName(/моделей: 2/);
+});

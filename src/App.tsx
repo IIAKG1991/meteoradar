@@ -53,16 +53,23 @@ function Spread({
 }) {
   return (
     <span className="spread">
-      N={value.n} ·{" "}
-      {value.n === 0
-        ? "нет данных"
-        : value.n === 1
-          ? "сравнение недоступно"
-          : metric === "wind_direction_10m"
-            ? value.median === null
-              ? "направление неопределённо"
-              : "круговое среднее"
-            : `${number(convert(value.min, metric, mm))}…${number(convert(value.max, metric, mm))} ${unit(metric, mm)}`}
+      N={value.n}
+      {value.vectorN !== undefined
+        ? ` · векторов: ${value.vectorN}`
+        : ""} ·{" "}
+      {value.windState === "calm"
+        ? "Штиль: направление не определено"
+        : value.windState === "cancelled"
+          ? "Компенсация: направление не определено"
+          : value.n === 0
+            ? "нет данных"
+            : value.n === 1
+              ? "сравнение недоступно"
+              : metric === "wind_direction_10m"
+                ? value.median === null
+                  ? "направление неопределённо"
+                  : "круговое среднее"
+                : `${number(convert(value.min, metric, mm))}…${number(convert(value.max, metric, mm))} ${unit(metric, mm)}`}
     </span>
   );
 }
@@ -97,7 +104,7 @@ function Chart({
       <svg
         viewBox="0 0 740 200"
         role="img"
-        aria-label={`${METRICS[metric].label}: сравнение трёх моделей. Значения доступны в таблице ниже.`}
+        aria-label={`${METRICS[metric].label}: сравнение моделей: ${models.length}. Значения доступны в таблице ниже.`}
       >
         {[0, 1, 2].map((i) => (
           <g key={i}>
@@ -235,7 +242,11 @@ function Provenance({ data }: { data: Bundle }) {
         на семейство. Семейства не считаются статистически независимыми. Разброс
         — не доверительный интервал. N=1: сравнение недоступно. Направление:
         равновесное круговое среднее, без линейных min–max; штиль &lt;0,2 м/с и
-        компенсация (R&lt;0,1) не дают уверенного направления.
+        компенсация (R&lt;0,1) не дают уверенного направления. N направления —
+        число семейств с парой скорость/направление, включая штиль; число
+        векторов исключает штиль. Для суток N учитывает только полные 24 пары;
+        векторы — семейства с определённым суточным направлением и средней
+        скоростью не ниже 0,2 м/с.
       </p>
       <p>
         GEFS: вероятность более 0,1 мм за предыдущий час; не голосование
@@ -523,7 +534,11 @@ export function App({ now = new Date() }: { now?: Date }) {
                               {number(
                                 convert(values[metric].median, metric, mm),
                               )}{" "}
-                              <small>{unit(metric, mm)}</small>
+                              <small>
+                                {values[metric].median === null
+                                  ? ""
+                                  : unit(metric, mm)}
+                              </small>
                             </strong>
                             <Spread
                               value={values[metric]}

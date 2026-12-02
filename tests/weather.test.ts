@@ -45,7 +45,7 @@ describe("independent scalar and direction oracles", () => {
         { speed: 0, direction: 180 },
         { speed: 2, direction: 90 },
       ]),
-    ).toMatchObject({ direction: 90, n: 1 });
+    ).toMatchObject({ direction: 90, n: 2, vectorN: 1 });
     expect(
       circularWind([
         { speed: 2, direction: 90 },
@@ -212,5 +212,41 @@ describe("full meteorology independent daily oracles", () => {
       max: null,
       n: 0,
     });
+  });
+});
+
+it("distinguishes calm, missing and cancelled wind with independent data/vector counts", () => {
+  expect(
+    circularWind(
+      [100, 200, 300].map((direction) => ({ speed: 0.05, direction })),
+    ),
+  ).toMatchObject({ direction: null, n: 3, vectorN: 0, state: "calm" });
+  expect(circularWind([{ speed: null, direction: 100 }])).toMatchObject({
+    n: 0,
+    vectorN: 0,
+    state: "missing",
+  });
+  expect(
+    circularWind([
+      { speed: 2, direction: 90 },
+      { speed: 2, direction: 270 },
+    ]),
+  ).toMatchObject({ n: 2, vectorN: 2, state: "cancelled" });
+});
+it("preserves calm data counts in hourly and daily summaries", () => {
+  const models = normalizeModels(forecast, fetchedAt).models;
+  models.forEach((m, i) =>
+    m.hours.forEach((h) => {
+      h.values.wind_speed_10m = 0.05;
+      h.values.wind_direction_10m = (i + 1) * 100;
+    }),
+  );
+  expect(
+    hourlySummary(models, models[0].hours[0].time).wind_direction_10m,
+  ).toMatchObject({ n: 3, vectorN: 0, windState: "calm" });
+  expect(dailySummary(models, "2026-12-03").wind_direction_10m).toMatchObject({
+    n: 3,
+    vectorN: 0,
+    windState: "calm",
   });
 });

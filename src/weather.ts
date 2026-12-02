@@ -77,7 +77,10 @@ export type Bundle = {
   probability: Probability | null;
   errors: ProductError[];
 };
+type WindState = "missing" | "calm" | "cancelled" | "defined";
 export type Summary = {
+  vectorN?: number;
+  windState?: WindState;
   median: number | null;
   min: number | null;
   max: number | null;
@@ -101,27 +104,49 @@ export function summary(values: readonly (number | null)[]): Summary {
 export function circularWind(
   values: { speed: number | null; direction: number | null }[],
 ) {
-  const valid = values.filter(
+  const available = values.filter(
     (x): x is { speed: number; direction: number } =>
       x.speed !== null &&
-      x.speed >= 0.2 &&
+      Number.isFinite(x.speed) &&
+      x.speed >= 0 &&
       x.direction !== null &&
       Number.isFinite(x.direction),
   );
-  const n = valid.length;
-  if (!n) return { direction: null, n: 0, resultant: 0 };
+  const n = available.length;
+  const valid = available.filter((x) => x.speed >= 0.2);
+  const vectorN = valid.length;
+  if (!vectorN)
+    return {
+      direction: null,
+      n,
+      vectorN,
+      resultant: 0,
+      state: (n ? "calm" : "missing") as WindState,
+    };
   const x =
       valid.reduce((s, v) => s + Math.cos((v.direction * Math.PI) / 180), 0) /
-      n,
+      vectorN,
     y =
       valid.reduce((s, v) => s + Math.sin((v.direction * Math.PI) / 180), 0) /
-      n;
+      vectorN;
   const resultant = Math.hypot(x, y),
     degrees = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
   return {
     direction: resultant < 0.1 ? null : degrees > 359.999999 ? 0 : degrees,
     n,
+    vectorN,
+    state: (resultant < 0.1 ? "cancelled" : "defined") as WindState,
     resultant,
+  };
+}
+function windSummary(wind: ReturnType<typeof circularWind>): Summary {
+  return {
+    median: wind.direction,
+    min: null,
+    max: null,
+    n: wind.n,
+    vectorN: wind.vectorN,
+    windState: wind.state,
   };
 }
 export function moscowDate(date: Date) {
@@ -347,8 +372,8 @@ export function hourlySummary(
     FIELDS.map((k) => [
       k,
       k === "wind_direction_10m"
-        ? {
-            median: circularWind(
+        ? windSummary(
+            circularWind(
               unique.map((m) => {
                 const v = m.hours.find((h) => h.time === time)?.values;
                 return {
@@ -356,19 +381,8 @@ export function hourlySummary(
                   direction: v?.wind_direction_10m ?? null,
                 };
               }),
-            ).direction,
-            min: null,
-            max: null,
-            n: circularWind(
-              unique.map((m) => {
-                const v = m.hours.find((h) => h.time === time)?.values;
-                return {
-                  speed: v?.wind_speed_10m ?? null,
-                  direction: v?.wind_direction_10m ?? null,
-                };
-              }),
-            ).n,
-          }
+            ),
+          )
         : summary(
             unique.map(
               (m) => m.hours.find((h) => h.time === time)?.values[k] ?? null,
@@ -383,7 +397,12 @@ export function nearestHours(models: Model[], now: Date) {
     .sort()
     .slice(0, 24);
 }
-export type DailyValue = { value: number | null; count: number; expected: 24 };
+export type DailyValue = {
+  wind?: ReturnType<typeof circularWind>;
+  value: number | null;
+  count: number;
+  expected: 24;
+};
 export function dailyModel(
   model: Model,
   day: string,
@@ -401,21 +420,27 @@ export function dailyModel(
       const v = hours
         .map((h) => h.values[k])
         .filter((v): v is number => v !== null);
-      const count = v.length;
+      const wind =
+        k === "wind_direction_10m"
+          ? circularWind(
+              hours.map((h) => ({
+                speed: h.values.wind_speed_10m,
+                direction: h.values.wind_direction_10m,
+              })),
+            )
+          : undefined;
+      const count = wind ? wind.n : v.length;
       let value: number | null = null;
       if (count === 24) {
-        if (k === "wind_direction_10m")
-          value = circularWind(
-            hours.map((h) => ({
-              speed: h.values.wind_speed_10m,
-              direction: h.values.wind_direction_10m,
-            })),
-          ).direction;
+        if (k === "wind_direction_10m") value = wind!.direction;
         else if (k === "precipitation") value = v.reduce((s, x) => s + x, 0);
         else if (k === "wind_gusts_10m") value = Math.max(...v);
         else value = v.reduce((s, x) => s + x, 0) / 24;
       }
-      return [k, { value, count, expected: 24 as const }];
+      return [
+        k,
+        { value, count, expected: 24 as const, ...(wind ? { wind } : {}) },
+      ];
     }),
   ) as Record<Metric, DailyValue>;
 }
@@ -437,7 +462,15 @@ export function dailySummary(
           direction: d.wind_direction_10m.value,
         })),
       );
-      return [k, { median: wind.direction, min: null, max: null, n: wind.n }];
+      const complete = days.filter((d) => d.wind_direction_10m.count === 24);
+      wind.n = complete.length;
+      if (!wind.vectorN)
+        wind.state = !wind.n
+          ? "missing"
+          : complete.every((d) => d.wind_direction_10m.wind?.state === "calm")
+            ? "calm"
+            : "cancelled";
+      return [k, windSummary(wind)];
     }),
   ) as Record<Metric, Summary>;
 }
