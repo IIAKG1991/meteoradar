@@ -33,3 +33,16 @@ it("accepts full normalized contract and preserves null current", async () => {
   expect(r.current).toBeNull();
   expect(r.hourlyModels?.models).toHaveLength(3);
 });
+it("accepts a real district and rejects an obsolete geography version", async () => {
+  const d = (await import("../src/districts.json")).default;
+  const location = { ...d.locations[0], geographyVersion: d.version };
+  vi.stubGlobal("fetch", async () => Response.json({ ...bundle, location }));
+  expect((await fetchForecast(location.id)).location.id).toBe(location.id);
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      ...bundle,
+      location: { ...location, geographyVersion: "obsolete" },
+    }),
+  );
+  await expect(fetchForecast(location.id)).rejects.toThrow();
+});

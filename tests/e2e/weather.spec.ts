@@ -132,3 +132,65 @@ test("all unavailable and 429 never produce demo values or auto retry", async ({
   ).toHaveCount(0);
   expect(requests).toBe(1);
 });
+
+test("real OSM districts: keyboard map, local layers/time and one selected-point request", async ({
+  page,
+}, info) => {
+  let requests = 0;
+  await page.route("**/api/v1/forecast?*", async (route) => {
+    requests++;
+    const id = new URL(route.request().url()).searchParams.get("locationId");
+    await route.fulfill({
+      json: { ...bundle, location: LOCATIONS.find((l) => l.id === id) },
+    });
+  });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  const map = page.getByRole("group", { name: "Карта районов", exact: true });
+  await expect(map).toBeVisible();
+  await expect(map.locator("path.district")).toHaveCount(132);
+  await page.getByLabel("Поиск района", { exact: true }).fill("Кунцево");
+  await page
+    .getByRole("combobox", { name: "Район или проверочная точка", exact: true })
+    .selectOption("osm-226927");
+  await expect.poll(() => requests).toBe(2);
+  await expect(map.locator(".selected")).toHaveCount(1);
+  const transform = await map.locator("g").getAttribute("transform");
+  await map.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(map.locator("g")).not.toHaveAttribute("transform", transform!);
+  await page
+    .getByRole("button", { name: "Приблизить карту", exact: true })
+    .click();
+  await expect(map.locator("g")).toHaveAttribute("transform", /scale\(1.5\)/);
+  for (const metric of ["temperature_2m", "wind_speed_10m", "precipitation"])
+    await page
+      .getByRole("combobox", { name: "Слой карты", exact: true })
+      .selectOption(metric);
+  await page.getByLabel("Час прогноза", { exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  expect(requests).toBe(2);
+  await map.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("district-map.png") });
+  await page
+    .getByRole("combobox", { name: "Город", exact: true })
+    .selectOption("spb");
+  await expect(
+    page
+      .getByRole("group", { name: "Карта районов", exact: true })
+      .locator("path.district"),
+  ).toHaveCount(18);
+  await page
+    .getByRole("combobox", { name: "Район или проверочная точка", exact: true })
+    .selectOption("osm-1114193");
+  await expect.poll(() => requests).toBeGreaterThanOrEqual(3);
+  await expect(page.locator(".map-reading")).toContainText(
+    "Адмиралтейский район",
+  );
+  await expect(page.locator(".map-reading")).not.toContainText("ожидаем");
+  expect(requests).toBeLessThanOrEqual(4);
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+});

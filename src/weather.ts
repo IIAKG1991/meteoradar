@@ -1,9 +1,23 @@
 import { z } from "zod";
 
-export const LOCATIONS = [
+import districts from "./districts.json" with { type: "json" };
+export const GEOGRAPHY_VERSION = districts.version;
+export const CITIES = [
   { id: "moscow", name: "Москва", latitude: 55.7558, longitude: 37.6173 },
   { id: "spb", name: "Санкт-Петербург", latitude: 59.9343, longitude: 30.3351 },
 ] as const;
+export const LOCATIONS = [
+  ...CITIES.map((l) => ({
+    ...l,
+    cityId: l.id,
+    geographyVersion: GEOGRAPHY_VERSION,
+  })),
+  ...districts.locations.map((l) => ({
+    ...l,
+    geographyVersion: GEOGRAPHY_VERSION,
+  })),
+];
+export const DISTRICTS = districts.locations;
 export const METRICS = {
   temperature_2m: { label: "Температура", unit: "°C" },
   apparent_temperature: { label: "Ощущается", unit: "°C" },

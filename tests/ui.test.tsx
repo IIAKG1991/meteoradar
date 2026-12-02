@@ -52,7 +52,9 @@ it("shows truthful location, current, provenance and keyboard-native time/metric
   expect(
     await screen.findByText("Текущая модельная оценка"),
   ).toBeInTheDocument();
-  expect(screen.getByText(/Проверочная точка города/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Проверочная точка города доступна отдельно/),
+  ).toBeInTheDocument();
   expect(screen.getAllByText(/900/).length).toBeGreaterThan(0);
   expect(screen.getAllByText(/GEFS/).length).toBeGreaterThan(0);
   fireEvent.change(screen.getByLabelText("Показатель"), {
@@ -157,5 +159,40 @@ it("labels calm wind and actual model participants accessibly", async () => {
   expect(
     screen.getAllByText(/Штиль: направление не определено/).length,
   ).toBeGreaterThan(0);
-  expect(screen.getByRole("img")).toHaveAccessibleName(/моделей: 2/);
+  expect(
+    screen.getByRole("img", { name: /сравнение моделей/ }),
+  ).toHaveAccessibleName(/моделей: 2/);
+});
+it("searches real districts and preserves city selection without fetching all districts", async () => {
+  const fetcher = vi.fn(async (url: string) => {
+    const id = new URL(url, "http://localhost").searchParams.get("locationId");
+    return Response.json({
+      ...data,
+      location: LOCATIONS.find((l) => l.id === id) ?? LOCATIONS[0],
+    });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  fireEvent.change(screen.getByLabelText("Поиск района"), {
+    target: { value: "Кунцево" },
+  });
+  const district = (
+    await import("../src/districts.json")
+  ).default.locations.find((d) => d.name === "район Кунцево")!;
+  fireEvent.change(screen.getByLabelText("Район или проверочная точка"), {
+    target: { value: district.id },
+  });
+  await waitFor(() =>
+    expect(screen.getByLabelText("Район или проверочная точка")).toHaveValue(
+      district.id,
+    ),
+  );
+  await waitFor(() =>
+    expect(
+      fetcher.mock.calls.filter(([url]) => String(url).startsWith("/api/")),
+    ).toHaveLength(2),
+  );
+  expect(screen.getByLabelText("Город")).toHaveValue("moscow");
+  expect(screen.getByText(/provisional/)).toBeInTheDocument();
 });

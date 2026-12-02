@@ -201,3 +201,31 @@ it("calls native Worker fetch without rebinding this to the dependency object", 
     vi.unstubAllGlobals();
   }
 });
+it("uses real district point with versioned canonical cache and rejects arbitrary coordinates", async () => {
+  const district = (await import("../src/districts.json")).default.locations[0];
+  const keys: string[] = [];
+  good.mockClear();
+  const h = createHandler({
+    fetcher: good,
+    now,
+    cache: {
+      match: async (key) => {
+        keys.push(key.url);
+        return undefined;
+      },
+      put: async () => {},
+    },
+  });
+  const r = await h(request("locationId=" + district.id));
+  expect(r.status).toBe(200);
+  expect((await r.json()).location.latitude).toBe(district.latitude);
+  expect(good.mock.calls[0][0].searchParams.get("latitude")).toBe(
+    String(district.latitude),
+  );
+  expect(keys[0]).toContain(
+    (await import("../src/districts.json")).default.version,
+  );
+  expect(
+    (await h(request("locationId=" + district.id + "&latitude=0"))).status,
+  ).toBe(400);
+});

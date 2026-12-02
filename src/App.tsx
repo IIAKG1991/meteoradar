@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
+import { DistrictMap } from "./DistrictMap";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchForecast, setting, saveSetting } from "./client";
 import {
   LOCATIONS,
+  CITIES,
+  DISTRICTS,
+  GEOGRAPHY_VERSION,
   METRICS,
   FIELDS,
   FAMILIES,
@@ -282,6 +286,16 @@ export function App({ now = new Date() }: { now?: Date }) {
     const id = setting("location", "moscow");
     return LOCATIONS.some((l) => l.id === id) ? id : "moscow";
   });
+  const [search, setSearch] = useState("");
+  const cityId = LOCATIONS.find((l) => l.id === location)!.cityId;
+  const districtOptions = DISTRICTS.filter(
+    (l) =>
+      l.cityId === cityId &&
+      (l.id === location ||
+        l.name
+          .toLocaleLowerCase("ru")
+          .includes(search.toLocaleLowerCase("ru"))),
+  );
   const [active, setActive] = useState(location),
     [theme, setTheme] = useState(() => setting("theme", "system")),
     [metric, setMetric] = useState<Metric>("temperature_2m"),
@@ -302,7 +316,7 @@ export function App({ now = new Date() }: { now?: Date }) {
     saveSetting("theme", theme);
   }, [theme]);
   const query = useQuery({
-    queryKey: ["forecast", active],
+    queryKey: ["forecast", GEOGRAPHY_VERSION, active],
     queryFn: () => fetchForecast(active),
     staleTime: 1800000,
     retry: false,
@@ -374,10 +388,13 @@ export function App({ now = new Date() }: { now?: Date }) {
               <label>
                 Город
                 <select
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  value={cityId}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setSearch("");
+                  }}
                 >
-                  {LOCATIONS.map((l) => (
+                  {CITIES.map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.name}
                     </option>
@@ -386,10 +403,51 @@ export function App({ now = new Date() }: { now?: Date }) {
               </label>
             </div>
             <p className="muted">
-              Проверочная точка города; районный каталог пока не подключён. Не
-              наблюдение и не радар осадков.
+              Каталог OSM provisional: официальная сверка состава не завершена.
+              Не наблюдение и не радар осадков. Проверочная точка города
+              доступна отдельно от районов.
+            </p>
+            <div className="controls">
+              <label>
+                Поиск района
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
+              <label>
+                Район или проверочная точка
+                <select
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                >
+                  <option value={cityId}>Проверочная точка города</option>
+                  {districtOptions.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <p className="muted">
+              {districtOptions.length} районов в списке · границы и внутренние
+              точки из OSM
             </p>
           </section>
+          <DistrictMap
+            key={cityId}
+            cityId={cityId}
+            locationId={location}
+            onSelect={setLocation}
+            metric={metric}
+            onMetric={setMetric}
+            time={time}
+            value={values?.[metric].median ?? null}
+            n={values?.[metric].n ?? 0}
+            pending={location !== active || data?.location.id !== location}
+          />
           <div className="status-row">
             <p role="status">
               {query.isFetching

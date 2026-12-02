@@ -1,6 +1,7 @@
 import {
   buildUrls,
   LOCATIONS,
+  GEOGRAPHY_VERSION,
   normalizeModels,
   normalizeAux,
   FIELDS,
@@ -240,9 +241,13 @@ export function createHandler(deps: Dependencies) {
       (l) => l.id === url.searchParams.get("locationId"),
     );
     if (!location || url.searchParams.size !== 1)
-      return json({ error: "Выберите проверочную точку из каталога" }, 400);
+      return json({ error: "Выберите точку из каталога" }, 400);
     const key = new Request(
-      url.origin + "/api/v1/forecast?locationId=" + location.id,
+      url.origin +
+        "/api/v1/forecast?locationId=" +
+        location.id +
+        "&geography=" +
+        GEOGRAPHY_VERSION,
     );
     let task = inflight.get(location.id);
     if (!task) {

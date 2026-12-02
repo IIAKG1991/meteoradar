@@ -582,3 +582,69 @@ footer {
     transition: none !important;
   }
 }
+
+.district-map {
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.district-map svg {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+.district {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1;
+  cursor: pointer;
+}
+.district:hover {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.district.selected {
+  fill: var(--accent);
+  fill-opacity: 0.3;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.map-marker {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+.map-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: end;
+}
+.map-buttons button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.controls input {
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.8rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.map-reading {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .district-map {
+    padding: 0.75rem;
+  }
+  .controls label {
+    min-width: 0;
+  }
+}

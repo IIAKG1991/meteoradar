@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { FIELDS, LOCATIONS, type Bundle, type Metric } from "./weather";
+import {
+  FIELDS,
+  LOCATIONS,
+  GEOGRAPHY_VERSION,
+  type Bundle,
+  type Metric,
+} from "./weather";
 const valuesSchema = z.object(
   Object.fromEntries(
     FIELDS.map((k) => [k, z.number().finite().nullable()]),
@@ -18,7 +24,10 @@ const provenance = {
 };
 const bundleSchema = z.object({
   version: z.literal(1),
-  location: z.object({ id: z.enum(["moscow", "spb"]) }),
+  location: z.object({
+    id: z.string().refine((id) => LOCATIONS.some((l) => l.id === id)),
+    geographyVersion: z.literal(GEOGRAPHY_VERSION),
+  }),
   fetchedAt: timestamp,
   status: z.enum(["fresh", "partial", "stale"]),
   ageSeconds: z.number().nonnegative(),
@@ -126,7 +135,9 @@ async function stored(id: string, value?: Bundle): Promise<Bundle | undefined> {
           value ? "readwrite" : "readonly",
         ),
         store = tx.objectStore("forecast"),
-        r = value ? store.put(value, id) : store.get(id);
+        r = value
+          ? store.put(value, GEOGRAPHY_VERSION + ":" + id)
+          : store.get(GEOGRAPHY_VERSION + ":" + id);
       tx.oncomplete = () => resolve(value ?? r.result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
