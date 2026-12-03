@@ -125,7 +125,9 @@ it("marks client-held data stale from fetched time even when transport said fres
   );
   mount();
   await screen.findByText("Текущая модельная оценка");
-  expect(screen.getByRole("status")).toHaveTextContent(/Устаревший прогноз/);
+  const status = screen.getByText(/^Устаревший прогноз · возраст \d+ мин$/);
+  expect(status).toHaveAttribute("role", "status");
+  expect(status).toHaveTextContent(/Устаревший прогноз · возраст \d+ мин/);
 });
 it("keeps hourly probability visible when all deterministic models are unavailable", async () => {
   vi.stubGlobal("fetch", async () =>

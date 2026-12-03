@@ -105,7 +105,11 @@ test("system theme, keyboard navigation, persisted city and offline IndexedDB fa
   await expect(page.getByRole("button", { name: "Обновить" })).toBeEnabled();
   offline = true;
   await page.reload();
-  await expect(page.getByRole("status")).toContainText("Устаревший прогноз");
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: /^Устаревший прогноз · возраст \d+ мин$/ }),
+  ).toHaveText(/Устаревший прогноз · возраст \d+ мин/);
   await expect(
     page.getByRole("combobox", { name: "Город", exact: true }),
   ).toHaveValue("spb");
