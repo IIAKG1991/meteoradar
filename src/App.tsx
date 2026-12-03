@@ -485,30 +485,42 @@ export function App({ now = new Date() }: { now?: Date }) {
               Обновить
             </button>
           </div>
-          {retryNotBefore > Math.max(clock, Date.now()) && (
-            <p className="notice">
-              Обновление доступно не ранее{" "}
-              {dateTime(new Date(retryNotBefore).toISOString())} МСК.
-              Автоматического запроса не будет.
-            </p>
-          )}
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="notice"
+          >
+            {retryNotBefore > Math.max(clock, Date.now()) ? (
+              <>
+                Обновление доступно не ранее{" "}
+                {dateTime(new Date(retryNotBefore).toISOString())} МСК.
+                Автоматического запроса не будет.
+              </>
+            ) : null}
+          </p>
           {query.error && (
             <p role="alert" className="notice">
               {query.error.message}
             </p>
           )}
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="notice"
+          >
+            {data?.errors.length
+              ? data.errors
+                  .map(
+                    (e) =>
+                      `${e.product}: ${e.code}${e.retryAfter ? ` · повтор не ранее ${e.retryAfter} с` : ""}`,
+                  )
+                  .join("; ")
+              : null}
+          </p>
           {data && (
             <>
-              {data.errors.length > 0 && (
-                <p className="notice">
-                  {data.errors
-                    .map(
-                      (e) =>
-                        `${e.product}: ${e.code}${e.retryAfter ? ` · повтор не ранее ${e.retryAfter} с` : ""}`,
-                    )
-                    .join("; ")}
-                </p>
-              )}
               <section className="current" aria-labelledby="current-title">
                 <div>
                   <p className="eyebrow">СЕЙЧАС / {data.location.name} · GFS</p>

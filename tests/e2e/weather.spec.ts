@@ -305,3 +305,91 @@ test("point layers visualize selected-hour wind temperature and rain at 360px wi
   ).toEqual([]);
   expect(requests).toBe(1);
 });
+
+test("AA control borders and polite delivery transitions", async ({ page }) => {
+  await page.clock.install({ time: new Date(fetchedAt) });
+  let requests = 0;
+  await page.route("**/api/v1/forecast?*", async (route) => {
+    requests++;
+    await route.fulfill({
+      json:
+        requests !== 2
+          ? bundle
+          : {
+              ...bundle,
+              status: "partial",
+              errors: [
+                { product: "auxiliary", code: "rate_limited", retryAfter: 120 },
+              ],
+            },
+      headers: requests !== 2 ? {} : { "Retry-After": "120" },
+    });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Обновить", exact: true }),
+  ).toBeEnabled();
+  for (const theme of ["light", "dark"]) {
+    await page
+      .getByRole("combobox", { name: "Тема", exact: true })
+      .selectOption(theme);
+    const ratios = await page
+      .locator("select, .controls input")
+      .evaluateAll((elements) => {
+        const luminance = (color: string) => {
+          const rgb = color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((v) => {
+              v /= 255;
+              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            });
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+        };
+        return elements.flatMap((el) => {
+          const s = getComputedStyle(el);
+          const border = luminance(s.borderTopColor);
+          return [
+            s.backgroundColor,
+            getComputedStyle(document.documentElement).backgroundColor,
+          ].map((c) => {
+            const bg = luminance(c);
+            return (
+              (Math.max(border, bg) + 0.05) / (Math.min(border, bg) + 0.05)
+            );
+          });
+        });
+      });
+    expect(ratios.length).toBeGreaterThan(0);
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
+    console.log(
+      `Control border minimum ${theme}: ${Math.min(...ratios).toFixed(2)}:1`,
+    );
+  }
+  await page.getByRole("button", { name: "Обновить", exact: true }).click();
+  const cooldown = page
+    .getByRole("status")
+    .filter({ hasText: "Обновление доступно не ранее" });
+  const partial = page
+    .getByRole("status")
+    .filter({ hasText: "auxiliary: rate_limited" });
+  await expect(cooldown).toBeVisible();
+  await expect(partial).toBeVisible();
+  await expect(cooldown).toHaveAttribute("aria-live", "polite");
+  await expect(partial).toHaveAttribute("aria-live", "polite");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const before = await cooldown.textContent();
+  await page.clock.fastForward(61000);
+  expect(await cooldown.textContent()).toBe(before);
+  expect(requests).toBe(2);
+  await page.clock.fastForward(61000);
+  await expect(cooldown).toHaveCount(0);
+  expect(requests).toBe(2);
+  await expect(
+    page.getByRole("button", { name: "Обновить", exact: true }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Обновить", exact: true }).click();
+  await expect(partial).toHaveCount(0);
+  expect(requests).toBe(3);
+});

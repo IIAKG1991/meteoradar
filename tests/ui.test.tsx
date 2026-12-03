@@ -235,3 +235,28 @@ it("separates reference provenance from district provenance and counts actual se
     "osm-226927",
   );
 });
+it("announces partial and cooldown in separate polite status regions, not alerts", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json(
+        {
+          ...data,
+          status: "partial",
+          errors: [
+            { product: "auxiliary", code: "rate_limited", retryAfter: 120 },
+          ],
+        },
+        { headers: { "Retry-After": "120" } },
+      ),
+    ),
+  );
+  mount();
+  const notice = await screen.findByText(/auxiliary: rate_limited/);
+  expect(notice).toHaveAttribute("role", "status");
+  expect(notice).toHaveAttribute("aria-live", "polite");
+  const cooldown = screen.getByText(/Обновление доступно не ранее/);
+  expect(cooldown).toHaveAttribute("role", "status");
+  expect(cooldown).toHaveAttribute("aria-live", "polite");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
