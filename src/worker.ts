@@ -1,5 +1,7 @@
+import { requestBundle, type BudgetNamespace } from "./quota";
+import { ProviderError, type Batch, type Location } from "./upstream";
+export { UpstreamBudget } from "./quota";
 import {
-  buildUrls,
   LOCATIONS,
   GEOGRAPHY_VERSION,
   normalizeModels,
@@ -10,8 +12,7 @@ import {
 } from "./weather";
 
 const TTL = 1800,
-  MAX_STALE = 21600,
-  MAX_BODY = 1_000_000;
+  MAX_STALE = 21600;
 export const SECURITY_HEADERS = {
   "Content-Security-Policy":
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
@@ -24,19 +25,10 @@ type CacheStore = {
   put: (key: Request, response: Response) => Promise<void>;
 };
 type Dependencies = {
-  fetcher: (url: URL, init?: RequestInit) => Promise<Response>;
+  fetchBundle: (location: Location) => Promise<Batch>;
   cache: CacheStore;
   now: () => Date;
-  timeoutMs?: number;
 };
-class ProviderError extends Error {
-  constructor(
-    public code: string,
-    public retryAfter?: number,
-  ) {
-    super(code);
-  }
-}
 function json(
   value: unknown,
   status = 200,
@@ -46,67 +38,6 @@ function json(
     status,
     headers: { ...SECURITY_HEADERS, "Cache-Control": "no-store", ...extra },
   });
-}
-async function boundedJSON(response: Response) {
-  if (Number(response.headers.get("Content-Length")) > MAX_BODY)
-    throw new ProviderError("oversized");
-  const reader = response.body?.getReader();
-  if (!reader) throw new ProviderError("invalid_response");
-  let bytes = 0,
-    text = "";
-  const decoder = new TextDecoder();
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > MAX_BODY) throw new ProviderError("oversized");
-      text += decoder.decode(value, { stream: true });
-    }
-    text += decoder.decode();
-    return JSON.parse(text) as unknown;
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-}
-async function upstream(url: URL, deps: Dependencies) {
-  const abort = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const work = async () => {
-    const r = await deps.fetcher(url, {
-      signal: abort.signal,
-      headers: { Accept: "application/json" },
-      redirect: "manual",
-    });
-    if (!r.ok) {
-      const retry = r.headers.get("Retry-After");
-      const seconds = retry
-        ? Number.isFinite(Number(retry))
-          ? Number(retry)
-          : Math.ceil((Date.parse(retry) - deps.now().getTime()) / 1000)
-        : undefined;
-      throw new ProviderError(
-        r.status === 429 ? "rate_limited" : "upstream_http",
-        seconds === undefined || !Number.isFinite(seconds)
-          ? undefined
-          : Math.min(86400, Math.max(1, seconds)),
-      );
-    }
-    return boundedJSON(r);
-  };
-  try {
-    return await Promise.race([
-      work(),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          abort.abort();
-          reject(new ProviderError("timeout"));
-        }, deps.timeoutMs ?? 8000);
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 export function createHandler(deps: Dependencies) {
   const inflight = new Map<string, Promise<Response>>();
@@ -132,12 +63,21 @@ export function createHandler(deps: Dependencies) {
       : Infinity;
     if (cached && age < TTL) return json({ ...cached, ageSeconds: age });
     if (age > MAX_STALE) cached = undefined;
-    const urls = buildUrls(location, now),
-      fetchedAt = now.toISOString(),
-      errors: ProductError[] = [];
-    const results = await Promise.allSettled(
-      urls.map((url) => upstream(url, deps)),
-    );
+    const errors: ProductError[] = [];
+    let batch: Batch;
+    try {
+      batch = await deps.fetchBundle(location);
+    } catch {
+      batch = {
+        fetchedAt: now.toISOString(),
+        results: [
+          { ok: false, code: "rate_limited", retryAfter: 60, uncertain: true },
+          { ok: false, code: "rate_limited", retryAfter: 60, uncertain: true },
+        ],
+      };
+    }
+    const fetchedAt = batch.fetchedAt;
+    const results = batch.results;
     let hourlyModels: Bundle["hourlyModels"] = null,
       current: Bundle["current"] = null,
       probability: Bundle["probability"] = null;
@@ -145,7 +85,7 @@ export function createHandler(deps: Dependencies) {
       const product = i === 0 ? "hourlyModels" : "auxiliary";
       try {
         const r = results[i];
-        if (r.status === "rejected") throw r.reason;
+        if (!r.ok) throw new ProviderError(r.code, r.retryAfter);
         if (i === 0) {
           hourlyModels = normalizeModels(r.value, fetchedAt);
           if (
@@ -261,13 +201,17 @@ export function createHandler(deps: Dependencies) {
     }
   };
 }
-type Env = { ASSETS: { fetch: (request: Request) => Promise<Response> } };
+type Env = {
+  ASSETS: { fetch: (request: Request) => Promise<Response> };
+  UPSTREAM_BUDGET?: BudgetNamespace;
+};
 let handler: ReturnType<typeof createHandler> | undefined;
 export default {
   async fetch(request: Request, env: Env) {
     if (new URL(request.url).pathname.startsWith("/api/")) {
       handler ??= createHandler({
-        fetcher: (url, init) => fetch(url, init),
+        fetchBundle: (location) =>
+          requestBundle(env.UPSTREAM_BUDGET, location.id),
         cache: (caches as unknown as { default: CacheStore }).default,
         now: () => new Date(),
       });

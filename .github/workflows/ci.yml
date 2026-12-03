@@ -50,6 +50,8 @@ jobs:
           npx --no-install prettier --check .github/workflows/ci.yml
       - name: Lint, typecheck, unit, build and Worker dry-run
         run: npm run check
+      - name: SQLite DO runtime tests (local workerd, fixture outbound)
+        run: node --test tests/runtime/quota.test.mjs
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: Browser tests (recorded fixtures only)

@@ -1,5 +1,35 @@
 import { it, expect, vi } from "vitest";
-import { createHandler } from "../src/worker";
+import { createHandler as coreHandler } from "../src/worker";
+import { fetchProducts, type Batch } from "../src/upstream";
+// Fixture-only adapter; production Worker has no outbound fetcher/permit path.
+function createHandler(deps: {
+  fetcher: (url: URL, init?: RequestInit) => Promise<Response>;
+  cache: Parameters<typeof coreHandler>[0]["cache"];
+  now: () => Date;
+  timeoutMs?: number;
+  quota?: () => Promise<{ allowed: boolean; retryAfter: number }>;
+}) {
+  return coreHandler({
+    cache: deps.cache,
+    now: deps.now,
+    fetchBundle: async (location) => {
+      const p = await deps.quota?.();
+      if (!p?.allowed) {
+        const r = {
+          ok: false as const,
+          code: "rate_limited",
+          retryAfter: p?.retryAfter ?? 60,
+          uncertain: true,
+        };
+        return {
+          fetchedAt: deps.now().toISOString(),
+          results: [r, r],
+        } as Batch;
+      }
+      return fetchProducts(location, deps);
+    },
+  });
+}
 import forecast from "./fixtures/moscow-forecast.json";
 import aux from "./fixtures/moscow-gfs.json";
 function memoryCache() {
@@ -19,7 +49,12 @@ const good = vi.fn(async (input: URL) =>
 );
 it("cold bundle takes two upstream requests; fresh cache zero; allows only catalog IDs", async () => {
   good.mockClear();
-  const h = createHandler({ fetcher: good, cache: memoryCache(), now });
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher: good,
+    cache: memoryCache(),
+    now,
+  });
   expect((await h(request("locationId=https://evil.test"))).status).toBe(400);
   expect(good).not.toHaveBeenCalled();
   const r = await h(request());
@@ -36,12 +71,18 @@ it("cold bundle takes two upstream requests; fresh cache zero; allows only catal
 });
 it("coalesces concurrent cold requests", async () => {
   good.mockClear();
-  const h = createHandler({ fetcher: good, cache: memoryCache(), now });
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher: good,
+    cache: memoryCache(),
+    now,
+  });
   await Promise.all([h(request()), h(request())]);
   expect(good).toHaveBeenCalledTimes(2);
 });
 it("partial preserves healthy hourly product when auxiliary is rate limited", async () => {
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: async (url) =>
       url.pathname === "/v1/gfs"
         ? new Response("", { status: 429, headers: { "Retry-After": "120" } })
@@ -66,7 +107,12 @@ it("all rate limits return 429 and Retry-After; no retries", async () => {
     async () =>
       new Response("", { status: 429, headers: { "Retry-After": "90" } }),
   );
-  const h = createHandler({ fetcher, cache: memoryCache(), now });
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher,
+    cache: memoryCache(),
+    now,
+  });
   const r = await h(request());
   expect(r.status).toBe(429);
   expect(r.headers.get("Retry-After")).toBe("90");
@@ -76,6 +122,7 @@ it("stale cache retains original fetched time, marked with age on upstream failu
   let clock = new Date("2026-12-02T15:00:00Z");
   let fail = false;
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: async (url) => {
       if (fail) throw new Error("offline");
       return Response.json(url.pathname === "/v1/gfs" ? aux : forecast);
@@ -95,6 +142,7 @@ it("does not use cache older than six hours", async () => {
   let clock = now();
   let fail = false;
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: async (url) => {
       if (fail) throw new Error("offline");
       return Response.json(url.pathname === "/v1/gfs" ? aux : forecast);
@@ -109,6 +157,7 @@ it("does not use cache older than six hours", async () => {
 });
 it("times out a hung provider and rejects oversized and malformed JSON", async () => {
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: async () => new Promise<Response>(() => {}),
     cache: memoryCache(),
     now,
@@ -119,6 +168,7 @@ it("times out a hung provider and rejects oversized and malformed JSON", async (
   expect((await r.json()).errors[0].code).toBe("timeout");
   for (const body of ["not json", "x".repeat(1_100_000)]) {
     const bad = createHandler({
+      quota: async () => ({ allowed: true, retryAfter: 0 }),
       fetcher: async () => new Response(body),
       cache: memoryCache(),
       now,
@@ -127,7 +177,12 @@ it("times out a hung provider and rejects oversized and malformed JSON", async (
   }
 });
 it("does not accept arbitrary params or methods", async () => {
-  const h = createHandler({ fetcher: good, cache: memoryCache(), now });
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher: good,
+    cache: memoryCache(),
+    now,
+  });
   expect((await h(request("locationId=moscow&latitude=1"))).status).toBe(400);
   expect((await h(new Request(request(), { method: "POST" }))).status).toBe(
     405,
@@ -137,6 +192,7 @@ it("preserves GEFS probability when current is missing and vice versa", async ()
   for (const field of ["current", "hourly"]) {
     const broken = { ...aux, [field]: undefined };
     const h = createHandler({
+      quota: async () => ({ allowed: true, retryAfter: 0 }),
       fetcher: async (url) =>
         Response.json(url.pathname === "/v1/gfs" ? broken : forecast),
       cache: memoryCache(),
@@ -154,6 +210,7 @@ it("missing model arrays are null, not an outage of other families", async () =>
     if (key.endsWith("_ecmwf_ifs025"))
       delete (raw.hourly as Record<string, unknown>)[key];
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: async (url) =>
       Response.json(url.pathname === "/v1/gfs" ? aux : raw),
     cache: memoryCache(),
@@ -174,7 +231,12 @@ it("uses Worker-compatible manual redirects and refuses redirect responses", asy
       headers: { Location: "https://example.invalid" },
     });
   });
-  const h = createHandler({ fetcher, cache: memoryCache(), now });
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher,
+    cache: memoryCache(),
+    now,
+  });
   const r = await h(request());
   expect(r.status).toBe(503);
   expect(fetcher).toHaveBeenCalledTimes(2);
@@ -194,6 +256,19 @@ it("calls native Worker fetch without rebinding this to the dependency object", 
       (
         await worker.fetch(request(), {
           ASSETS: { fetch: async () => new Response("asset") },
+          UPSTREAM_BUDGET: {
+            idFromName: () => "singleton",
+            get: () => ({
+              fetch: async () =>
+                Response.json({
+                  fetchedAt: now().toISOString(),
+                  results: [
+                    { ok: true, value: forecast },
+                    { ok: true, value: aux },
+                  ],
+                }),
+            }),
+          },
         })
       ).status,
     ).toBe(200);
@@ -206,6 +281,7 @@ it("uses real district point with versioned canonical cache and rejects arbitrar
   const keys: string[] = [];
   good.mockClear();
   const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
     fetcher: good,
     now,
     cache: {
@@ -228,4 +304,52 @@ it("uses real district point with versioned canonical cache and rejects arbitrar
   expect(
     (await h(request("locationId=" + district.id + "&latitude=0"))).status,
   ).toBe(400);
+});
+it("missing quota authority fails closed without upstream", async () => {
+  const fetcher = vi.fn((url: URL) => good(url));
+  const h = createHandler({ fetcher, cache: memoryCache(), now });
+  const r = await h(request());
+  expect(r.status).toBe(429);
+  expect(r.headers.get("Retry-After")).toBe("60");
+  expect(fetcher).not.toHaveBeenCalled();
+});
+it("quota denial reuses stale without changing age or fetching", async () => {
+  let clock = now();
+  let allowed = true;
+  const fetcher = vi.fn((url: URL) => good(url));
+  const quota = vi.fn(async () => ({ allowed, retryAfter: allowed ? 0 : 120 }));
+  const h = createHandler({
+    fetcher,
+    cache: memoryCache(),
+    now: () => clock,
+    quota,
+  });
+  const first = await (await h(request())).json();
+  await h(request());
+  expect(quota).toHaveBeenCalledTimes(1);
+  clock = new Date(clock.getTime() + 3600000);
+  allowed = false;
+  const r = await h(request());
+  const b = await r.json();
+  expect(b.status).toBe("stale");
+  expect(b.fetchedAt).toBe(first.fetchedAt);
+  expect(b.ageSeconds).toBe(3600);
+  expect(r.headers.get("Retry-After")).toBe("120");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it("upstream error headers do not complete a response with a hung body", async () => {
+  const batch = await fetchProducts(
+    (await import("../src/weather")).LOCATIONS[0],
+    {
+      now,
+      timeoutMs: 5,
+      fetcher: async () =>
+        new Response(new ReadableStream({ start() {} }), { status: 429 }),
+    },
+  );
+  expect(batch.results[0]).toMatchObject({
+    ok: false,
+    code: "timeout",
+    uncertain: true,
+  });
 });
