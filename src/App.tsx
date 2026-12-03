@@ -310,13 +310,17 @@ export function App({ now = new Date() }: { now?: Date }) {
     [mm, setMm] = useState(false),
     [clock, setClock] = useState(Date.now());
   useEffect(() => {
+    if (location === active) {
+      saveSetting("location", location);
+      return;
+    }
     const timer = setTimeout(() => {
       setActive(location);
       setSelected(0);
       saveSetting("location", location);
     }, 300);
     return () => clearTimeout(timer);
-  }, [location]);
+  }, [location, active]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     saveSetting("theme", theme);

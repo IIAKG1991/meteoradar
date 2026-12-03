@@ -397,3 +397,24 @@ test("AA control borders and polite delivery transitions", async ({ page }) => {
   await expect(partial).toHaveCount(0);
   expect(requests).toBe(3);
 });
+
+test("initial location debounce must not reset a keyboard-selected forecast hour", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(fetchedAt) });
+  await page.clock.pauseAt(new Date(fetchedAt));
+  await page.route("**/api/v1/forecast?*", (route) =>
+    route.fulfill({ json: bundle }),
+  );
+  const response = page.waitForResponse("**/api/v1/forecast?*");
+  await page.goto("/");
+  await (await response).finished();
+  await page.clock.runFor(1);
+  const slider = page.getByLabel("Час прогноза", { exact: true });
+  await expect(slider).toHaveAttribute("max", "23");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue("1");
+  await page.clock.fastForward(301);
+  await expect(slider).toHaveValue("1");
+});
