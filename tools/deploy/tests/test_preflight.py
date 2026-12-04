@@ -77,6 +77,8 @@ class PreflightTests(unittest.TestCase):
         valid = dict(sha=SHA, head=SHA, mode="preflight", ref="refs/heads/main",
                      revision="b" * 40, workflow_revision="b" * 40)
         self.assertIsNone(self.module.guard(**valid))
+        self.assertIsNone(self.module.guard(**(valid | {"mode": "ready"})))
+        self.assertIsNone(self.module.guard(**(valid | {"mode": "build"})))
         for field, value in (("sha", SHA.upper()), ("sha", "0" * 40), ("head", "0" * 40),
                              ("mode", "other"), ("ref", "refs/heads/product"),
                              ("workflow_revision", "c" * 40), ("revision", "")):

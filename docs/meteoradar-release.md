@@ -1,96 +1,108 @@
-# Meteoradar: служебный read-only preflight
+# Meteoradar: ручные release evidence (service-only)
 
-База служебной ветки: `a3df328d407731340fbe0bd96ecf701e98d00dfd`.
-Единственный разрешённый application SHA:
-`cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`.
-Продуктовый PR остаётся Draft; продукт не импортируется в main.
+База: `85c1ee564a0b5f20e32441cff651d64124f293f6` (service PR #2 уже merged).
+Approved product: `cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`; product PR #1 остаётся Draft.
+Это **частичная подготовка**, не готовый deploy workflow.
 
-## Границы
+## Что сохранено и что добавлено
 
-Только ручной `Meteoradar manual preflight` с ветки main после отдельного
-scope review, независимого QA/CI и разрешённого merge служебного PR.
-Режим по умолчанию — preflight. Проверки ref, workflow SHA и allowlisted
-application SHA выполняются до checkout продукта; затем git HEAD проверяется
-до любых обращений к Cloudflare. Продуктовый код не исполняется.
+Только workflow_dispatch с main. Guard проверяет workflow revision, ref и
+allowlisted application SHA до checkout; оба checkout HEAD проверяются до
+продуктового исполнения/CF credentials. Actions закреплены SHA.
+GitHub Actions остаётся с согласованным hard stop $0; exhaustion не обходить.
 
-Checkout/actions закреплены commit SHA, Python — 3.11.14; runner
-ubuntu-24.04 обновляется GitHub и не является immutable image.
-Тесты — stdlib, без пакетов, npm, сети и секретов (загрузка Actions/runtime
-сама требует GitHub network). Токен передаётся только в env команды
-аутентифицированного preflight. Redirect запрещён. Ни headers, ни ответы,
-ни произвольные error messages не печатаются: только локальные сообщения,
-HTTP status и целочисленные API error codes.
+- `preflight`: прежние четыре read-only GET. Их успешный run 47330151152
+  от 2026-12-04 11:59 UTC уже известен; без новой причины повторять не нужно.
+- `ready`: новый read-only GraphQL schema discovery с существующим токеном.
+  Не повторяет четыре GET. Находит datasets через query root → viewer →
+  accounts, раскрывает реальные aggregate type names и поля. Выводит timestamp,
+  начало текущего дня UTC и явно **не выдаёт schema за usage**.
+  HTTP/GraphQL ошибки, отсутствующие типы и malformed responses — BLOCKED,
+  не нулевое потребление. Произвольные remote errors и credentials не печатаются.
+- `build`: exact product checkout → npm ci (devdeps, ignore-scripts) →
+  npm run build → pinned local Wrangler 4.170.0 dry-run/outdir в отдельном
+  network namespace → immutable GitHub artifact с собственным SHA256 manifest.
+  CF credentials отсутствуют во всём job. Никаких product suites.
+- `deploy`: по-прежнему BLOCKED до реализации проверенных account gates.
+- `manual-off`: отдельный ручной режим, проверяющий main/workflow/service HEAD,
+  выключающий только meteoradar workers.dev и previews с read-back. Нет
+  DELETE, удаления/reset DO или доступа к personalfinance. При неоднозначном
+  сетевом результате сначала read-only проверка состояния, не слепой retry.
 
-`deploy` всегда завершается BLOCKED до build/секретов. Команды deploy/upload
-и publication job намеренно отсутствуют: безопасная реализация пока
-невозможна. Зарезервированный build job также fail-closed, не запускает npm.
-В будущем нужен отдельный reviewed change: secret-free build, проверенный
-readonly artifact config, затем отдельный publication job, без dependency
-lifecycle при наличии CF token. Имя Worker строго meteoradar; никаких
-preview/custom routes, автоматического deploy или миграций по умолчанию.
-Проверка имени и singleton migrations в artifact config пока UNVERIFIED.
+## Artifact
 
-## Доказанные API-контракты и ограничения
+Release-only конфигурация генерируется служебным кодом, не изменяя product
+source: meteoradar, compatibility_date 2026-01-14, ASSETS SPA/run_worker_first,
+строго UPSTREAM_LIMITS minute=300/hour=2500/day=9000, единственный
+UPSTREAM_BUDGET/UpstreamBudget и SQLite migration upstream-budget-v1.
+workers_dev=true, **preview_urls=false до первой публикации**, source maps off.
+Нет routes/domains/env/других bindings/migrations/build hooks.
 
-2026-12-04 прочитан официальный OpenAPI:
-https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.yaml
-(изменяемый источник; не dependency исполнения).
-SHA-256 прочитанной схемы: `a8cf638b5c5c4b1a49c022460b6fe7d77baa041d6a37a8a2cd6d8afb66f2eaa9`.
-Документационные страницы developers.cloudflare.com вернули HTTP 403.
-Официальные исходники документации удалось прочитать через GitHub:
-- https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers/platform/limits.mdx
-- https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/durable-objects/platform/pricing.mdx
+В build проверяется local Wrangler version и наличие --dry-run, --outdir,
+--no-bundle в pinned CLI help. Это будущая Actions-проверка, **не локальный PASS
+CLI 4.170.0**. Network namespace — жёсткий запрет сети при bundling; отсутствие
+поддержки runner завершит build ошибкой, fallback без изоляции отсутствует.
+Обязательный output bundle/worker.js проверяется, а не угадывается при публикации.
 
-Workers Free: 100 000 requests/account/day, reset midnight UTC; DO Free
-останавливает операции соответствующего типа при превышении free limits.
-Это общие ограничения продукта, НЕ подтверждение плана или остатка квот
-конкретного аккаунта. Проверка двух пользователей остаётся UNVERIFIED.
+Manifest включает approved SHA и SHA256 каждого файла. verify требует
+внешний expected SHA256 самого manifest (будущий job output, не файл из того
+же artifact), точный inventory, точную release config и отсутствие symlinks/
+special files. Изменённые, отсутствующие и дополнительные файлы блокируются.
+Artifact upload v4 immutable, overwrite=false, retention 1 day.
+В `release.py` реализован внутренний consumer: повторная проверка внешнего digest,
+точного inventory/config и pinned preinstalled Wrangler, запуск absolute local Node
+с `deploy --config ... --no-bundle`. Минимальное окружение без NODE_OPTIONS,
+без npm/download/lifecycle, с подавлением потенциально чувствительного CLI output.
+Это библиотечный primitive, **не разрешение публикации**: в workflow он пока не
+подключён, публичный deploy entry всегда BLOCKED. Будущая интеграция должна передать
+same-run digest через trusted job output, установить Wrangler до credentials,
+проверить свежие account gates и collision непосредственно перед вызовом.
+`verify_public` проверяет target workers.dev enabled и previews disabled строго
+по boolean response. Это не доказательство отсутствия zone routes/custom domains;
+их полная target-specific проверка остаётся отдельным обязательным gate.
 
-Используются только документированные GET:
-- `/accounts/{account_id}/tokens/verify` — account-owned token, status active;
-- `/accounts/{account_id}` — result.id точно равен intended account ID из variable;
-- `/accounts/{account_id}/workers/scripts` — инвентарь ID для collision meteoradar;
-- `/accounts/{account_id}/workers/subdomain` — существующий workers.dev subdomain.
+## Известные доказательства и реальные пробелы
 
-В схеме scripts list помечен deprecated; unsupported/missing/403 и malformed
-response дают UNVERIFIED, а не fallback на запись или другой аккаунт.
-Если токен пользовательский, account-owned verify может не поддерживаться:
-это BLOCKED, автоматического обхода нет. Нужные read permissions не расширяем.
+- Пользователь подтвердил Workers Free и нулевой Workers/DO usage
+  2026-12-03. Free принимается как **датированное** доказательство;
+  usage необходимо обновить. SQLite DO официально доступен Free —
+  неизвестный entitlement endpoint не требуется. Billing Read не требуется.
+- Уже PASS: product QA/CI exact approved SHA; token active, account matches,
+  meteoradar absent, workers.dev subdomain exists (run выше).
+- Новые live CF вызовы здесь не выполнялись. Account Analytics Read может
+  отсутствовать; нельзя расширять token/scopes. GraphQL HTTP 200 с errors
+  не считается успехом.
+- Официальные источники подтверждают имена datasets и account settings,
+  но не предоставили доказанный полный текущий SQLite quota field/unit mapping:
+  https://github.com/cloudflare/cloudflare-docs/pull/7785
+  https://github.com/cloudflare/cloudflare-docs/pull/24996
+  https://github.com/cloudflare/cloudflare-docs/pull/6458
+  https://github.com/cloudflare/cloudflare-docs/pull/35486
+- Поэтому ready сейчас **только schema evidence**, всегда BLOCKED. Полный
+  introspection contract (аргументы, type refs, input fields и settings type metadata)
+  сохраняется в readiness.json и immutable artifact даже при BLOCKED exit.
+  Это позволяет после одного разрешённого read-only запуска подготовить конкретные
+  usage/settings queries без угадывания полей. Introspection не доказывает Analytics
+  Read или доступность метрик; при отказе разрешения не расширять. Запросы
+  usage sum.requests, DO invocations/duration/SQLite rows/storage и account
+  settings ещё не реализованы; выдумывать их поля/единицы нельзя.
+  Adaptive analytics не является точным billing counter; свежесть, задержка,
+  accountwide coverage и completeness должны быть отражены отдельно.
+- Следующий reviewed change должен проверить реальные schema + settings
+  (enabled, availableFields, maxDuration, maxPageSize, notOlderThan), собрать
+  Workers/DO usage за today UTC и проверить согласованный запас.
+  Недоступное/неполное покрытие — BLOCKED, не ноль и не разрешение deploy.
+- Затем: подключение готового consumer к immutable artifact same-run path,
+  fresh account gates/collision check и полная проверка routes/domains.
+  Manual-off и target workers.dev/previews read-back реализованы локально,
+  но ещё не проверены live/Actions.
+  Никакого npm/download/lifecycle при token-present, personalfinance config
+  reads/writes, расширения прав или платных возможностей.
 
-В схеме существует deprecated GET `/accounts/{account_id}/billing/usage`
-с Billing Read и billing timeseries. Он НЕ используется: billable usage
-не доказывает остаток всех Workers/SQLite DO free quotas или entitlement.
-Workers Free нельзя выводить из бесплатного домена или отсутствия paid
-subscription. Достоверного account-level полного контракта для Free/SQLite
-entitlement и всех текущих aggregate quotas здесь не установлено.
+## Локальная проверка
 
-Поэтому workers_free, sqlite_do, account_quotas, routes, capacity_two_users,
-artifact_config всегда UNVERIFIED. Пустые/недоступные данные — не нулевое
-потребление. Двум пользователям с малой нагрузкой нельзя обещать достаточность
-лимитов без текущего account aggregate и согласованной оценки нагрузки.
-Routes/custom domains требуют полного read-only inventory; он пока не реализован.
-Даже успешные четыре GET завершают preflight exit 2 / BLOCKED — это ожидаемо.
+`python3 -B -I -m unittest discover -s tools/deploy/tests -v`
 
-## Что необходимо до продолжения
-
-1. Main scope review, независимый QA и service CI. Публикация этого изменения
-   пока не выполнялась.
-2. Объект approved product SHA недоступен для чтения в данном managed checkout:
-   git show попытался promisor fetch и получил authentication failure.
-   Не копировать продукт из другой области; обеспечить разрешённое object
-   delivery. Проверить точный Wrangler config, lock Wrangler 4.170.0 и singleton
-   migrations до реализации artifact build. Зависимости не обновлять.
-3. После разрешённого merge можно отдельно запустить только read-only preflight.
-   Текущий токен, expiry и account state локально не проверялись.
-4. Для снятия UNVERIFIED требуются проверяемые официальные API/контракты и
-   account evidence; никаких вымышленных billing endpoints, платных услуг,
-   повышения прав токена, предположений о нулевой нагрузке.
-5. Deploy требует нового явного разрешения exact SHA и reviewed реализации;
-   текущий workflow не способен выполнить deploy.
-
-## Локальные проверки
-
-`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/deploy/tests -v`
-
-Все API fixture данные синтетические. Product suite отсутствует в baseline main
-и не запускается служебным preflight. Эти тесты не заменяют независимый QA.
+Только service tests со synthetic fixtures. Они не заменяют независимый QA,
+Actions build, live schema/usage evidence и проверку credentialed path.
+Никаких publish/merge/dispatch/deploy в этой рабочей сессии.

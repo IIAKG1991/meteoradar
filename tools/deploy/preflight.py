@@ -12,7 +12,7 @@ TARGET = "meteoradar"
 
 
 def guard(sha, head, mode, ref, revision, workflow_revision):
-    if mode not in ("preflight", "deploy"):
+    if mode not in ("preflight", "ready", "build", "deploy"):
         return "INVALID_MODE"
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or sha != EXPECTED_SHA or head != sha:
         return "APPLICATION_SHA_MISMATCH"
