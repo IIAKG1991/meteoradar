@@ -1,0 +1,82 @@
+name: Meteoradar manual preflight
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Deploy is deliberately disabled pending verified evidence and approval
+        type: choice
+        options: [preflight, deploy]
+        default: preflight
+      application_sha:
+        description: Exact approved application commit
+        type: string
+        required: true
+        default: cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meteoradar-manual-release
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Reject untrusted workflow, mode or application SHA before checkout
+        env:
+          REQUESTED_SHA: ${{ inputs.application_sha }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]]
+          [[ "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$REQUESTED_SHA" == "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe" ]]
+          [[ "$MODE" == "preflight" || "$MODE" == "deploy" ]]
+
+  preflight:
+    needs: guard
+    if: inputs.mode == 'preflight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+          path: application
+          persist-credentials: false
+      - name: Verify checked-out service revision and application HEAD without executing product
+        run: |
+          test "$(git -C service rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I service/tools/deploy/preflight.py --guard-only --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+      - name: Read-only account preflight (unknown evidence fails closed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python -I service/tools/deploy/preflight.py --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+
+  build:
+    needs: guard
+    if: inputs.mode == 'deploy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Fail closed before building any application code
+        run: |
+          echo 'BLOCKED: DEPLOY_DISABLED. Artifact config, singleton migrations, entitlements and quotas are unverified.'
+          exit 2
+  # No publication job or upload command exists. A separately reviewed change is
+  # required to enable secret-free build -> immutable artifact -> publication.
