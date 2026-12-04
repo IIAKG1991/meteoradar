@@ -1,5 +1,6 @@
 """Read-only account analytics discovery. Unknown or sampled coverage is not billing."""
 import argparse
+import http.client
 from datetime import datetime, timezone
 import json
 import os
@@ -166,7 +167,7 @@ def api_post(query, variables, token, diagnostics=None):
             diagnostics["bytes_read"] = len(payload)
     except urllib.error.HTTPError as error:
         return error.code, None
-    except (ValueError, OSError):
+    except (ValueError, OSError, http.client.HTTPException):
         diagnostics["reason"] = "TRANSPORT_ERROR"
         return status, None
     if len(payload) > 2_000_000:

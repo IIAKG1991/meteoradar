@@ -2,6 +2,8 @@
 import contextlib
 import importlib.util
 import io
+import subprocess
+import sys
 import json
 from pathlib import Path
 import tempfile
@@ -80,6 +82,50 @@ class ReadinessDiagnosticsTests(unittest.TestCase):
             self.assertEqual(self.module.main(), 2)
         self.assertNotIn('SECRET', stdout.getvalue())
         return json.loads(stdout.getvalue())['schema']
+
+    def assert_http_exception_cli(self, stage, exception, status):
+        script = """
+import http.client
+import runpy
+import sys
+from unittest.mock import Mock, patch
+response = Mock(status=200)
+response.__enter__ = Mock(return_value=response)
+response.__exit__ = Mock(return_value=False)
+opener = Mock()
+opener.open.return_value = response
+error = (http.client.IncompleteRead(b'SECRET', 10) if sys.argv[3] == 'incomplete'
+         else http.client.BadStatusLine('garbage status line SECRET'))
+if sys.argv[2] == 'read':
+    response.read.side_effect = error
+else:
+    opener.open.side_effect = error
+path = sys.argv[1]
+sys.argv = [path]
+with patch('urllib.request.build_opener', return_value=opener):
+    runpy.run_path(path, run_name='__main__')
+"""
+        result = subprocess.run(
+            [sys.executable, '-c', script, self.module.__file__, stage, exception],
+            env={**self.module.os.environ, 'CLOUDFLARE_API_TOKEN': 'SECRET',
+                 'CLOUDFLARE_ACCOUNT_ID': 'a' * 32},
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn('SECRET', result.stdout + result.stderr)
+        self.assertNotIn('Traceback', result.stdout + result.stderr)
+        self.assertEqual(result.stderr, '')
+        report = json.loads(result.stdout)
+        self.assertEqual(report['status'], 'BLOCKED')
+        self.assertEqual(report['schema']['http_status'], status)
+        self.assertEqual(report['schema']['fetch'],
+                         {'bytes_read': 0, 'limit_exceeded': False,
+                          'reason': 'TRANSPORT_ERROR'})
+
+    def test_read_incomplete_read_cli_is_bounded(self):
+        self.assert_http_exception_cli('read', 'incomplete', 200)
+
+    def test_open_bad_status_line_cli_is_bounded(self):
+        self.assert_http_exception_cli('open', 'bad_status', 0)
 
     def test_json_failure_preserves_status_and_bytes(self):
         report = self.report(b'SECRET')
