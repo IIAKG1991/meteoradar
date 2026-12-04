@@ -206,3 +206,55 @@ it("pending unknown outcome stays pending when a completion clock rolls back", (
     [...db.sql.exec("SELECT completed FROM budget")][0].completed,
   ).toBeNull();
 });
+
+it("new geography retains a filled singleton ledger and rejects old version/all 132 legacy IDs", async () => {
+  const { GEOGRAPHY_VERSION } = await import("../src/weather");
+  const metadata = (
+    await import("../data/geography/raw/districts-metadata.json")
+  ).default;
+  const db = database();
+  const prior = reserve(db, Date.now() - 1000, [4, 4, 4], 4);
+  expect(prior.allowed).toBe(true);
+  expect(complete(db, prior.id!, Date.now() - 1000)).toBe(true);
+  const snapshot = [...db.sql.exec("SELECT * FROM budget")];
+  const object = new UpstreamBudget(
+    { storage: db },
+    { UPSTREAM_LIMITS: '{"minute":4,"hour":4,"day":4}' },
+  );
+  const call = (locationId: string, geographyVersion: string) =>
+    object.fetch(
+      new Request("https://quota.internal/fetch-bundle", {
+        method: "POST",
+        body: JSON.stringify({ locationId, geographyVersion }),
+      }),
+    );
+  const fetcher = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(Error("unexpected upstream"));
+  try {
+    expect(GEOGRAPHY_VERSION).not.toBe("osm-8b5af655cdbc8f99");
+    expect((await call("osm-226149", "osm-8b5af655cdbc8f99")).status).toBe(400);
+    for (const old of JSON.parse(metadata.body).elements)
+      expect((await call("osm-" + old.id, GEOGRAPHY_VERSION)).status).toBe(400);
+    expect((await call("osm-226149", GEOGRAPHY_VERSION)).status).toBe(429);
+    expect((await call("osm-1114193", GEOGRAPHY_VERSION)).status).toBe(429);
+    expect([...db.sql.exec("SELECT * FROM budget")]).toEqual(snapshot);
+    expect(fetcher).not.toHaveBeenCalled();
+    const identities: string[] = [];
+    await requestBundle(
+      {
+        idFromName: (name) => {
+          identities.push(name);
+          return name;
+        },
+        get: () => ({ fetch: (r) => object.fetch(r) }),
+      },
+      "osm-226149",
+    );
+    expect(identities).toEqual(["meteoradar-upstream-budget-v1"]);
+    expect([...db.sql.exec("SELECT * FROM budget")]).toEqual(snapshot);
+  } finally {
+    fetcher.mockRestore();
+    db.close();
+  }
+});

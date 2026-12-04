@@ -353,3 +353,63 @@ it("upstream error headers do not complete a response with a hung body", async (
     uncertain: true,
   });
 });
+
+it("rejects all 132 legacy Moscow IDs without fetching or accepting old cache", async () => {
+  const metadata = (
+    await import("../data/geography/raw/districts-metadata.json")
+  ).default;
+  const legacy = JSON.parse(metadata.body).elements;
+  expect(legacy).toHaveLength(132);
+  const fetchBundle = vi.fn(
+    async () =>
+      ({
+        fetchedAt: now().toISOString(),
+        results: [
+          { ok: false, code: "rate_limited", retryAfter: 60 },
+          { ok: false, code: "rate_limited", retryAfter: 60 },
+        ],
+      }) as Batch,
+  );
+  const match = vi.fn(async () => undefined);
+  const h = coreHandler({
+    fetchBundle,
+    cache: { match, put: async () => {} },
+    now,
+  });
+  for (const old of legacy)
+    expect((await h(request("locationId=osm-" + old.id))).status).toBe(400);
+  expect(fetchBundle).not.toHaveBeenCalled();
+  expect(match).not.toHaveBeenCalled();
+});
+
+it("does not reuse pre-delta Worker cache even for a retained reference point ID", async () => {
+  const cache = memoryCache();
+  await cache.put(
+    new Request(
+      "http://localhost/api/v1/forecast?locationId=moscow&geography=osm-8b5af655cdbc8f99",
+    ),
+    Response.json({ poisonedOldGeography: true }),
+  );
+  good.mockClear();
+  const h = createHandler({
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher: good,
+    cache,
+    now,
+  });
+  const response = await h(request());
+  expect(response.status).toBe(200);
+  expect((await response.json()).location.geographyVersion).not.toBe(
+    "osm-8b5af655cdbc8f99",
+  );
+  expect(good).toHaveBeenCalledTimes(2);
+  await h(request());
+  expect(good).toHaveBeenCalledTimes(2);
+  expect(
+    await (await cache.match(
+      new Request(
+        "http://localhost/api/v1/forecast?locationId=moscow&geography=osm-8b5af655cdbc8f99",
+      ),
+    ))!.json(),
+  ).toEqual({ poisonedOldGeography: true });
+});

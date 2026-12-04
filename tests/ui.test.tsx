@@ -176,19 +176,21 @@ it("searches real districts and preserves city selection without fetching all di
   vi.stubGlobal("fetch", fetcher);
   mount();
   await screen.findByText("Текущая модельная оценка");
-  fireEvent.change(screen.getByLabelText("Поиск района"), {
-    target: { value: "Кунцево" },
+  fireEvent.change(screen.getByLabelText("Поиск территории"), {
+    target: { value: "Центральный" },
   });
   const district = (
     await import("../src/districts.json")
-  ).default.locations.find((d) => d.name === "район Кунцево")!;
-  fireEvent.change(screen.getByLabelText("Район или проверочная точка"), {
+  ).default.locations.find(
+    (d) => d.name === "Центральный административный округ",
+  )!;
+  fireEvent.change(screen.getByLabelText("Территория или проверочная точка"), {
     target: { value: district.id },
   });
   await waitFor(() =>
-    expect(screen.getByLabelText("Район или проверочная точка")).toHaveValue(
-      district.id,
-    ),
+    expect(
+      screen.getByLabelText("Территория или проверочная точка"),
+    ).toHaveValue(district.id),
   );
   await waitFor(() =>
     expect(
@@ -196,7 +198,12 @@ it("searches real districts and preserves city selection without fetching all di
     ).toHaveLength(2),
   );
   expect(screen.getByLabelText("Город")).toHaveValue("moscow");
-  expect(screen.getByText(/Каталог OSM provisional/)).toBeInTheDocument();
+  expect(
+    screen.getByText("Административные округа Москвы"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Границы справочные, по данным OpenStreetMap/),
+  ).toBeInTheDocument();
 });
 it("separates reference provenance from district provenance and counts actual search matches", async () => {
   const fetcher = vi.fn(async (url: string) =>
@@ -217,24 +224,24 @@ it("separates reference provenance from district provenance and counts actual se
     screen.queryByText(/районного каталога пока нет/),
   ).not.toBeInTheDocument();
   expect(screen.getByText(/Проверочная точка города: 55/)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Поиск района"), {
-    target: { value: "Кунцево" },
+  fireEvent.change(screen.getByLabelText("Поиск территории"), {
+    target: { value: "Центральный" },
   });
-  expect(screen.getByText(/Найдено 1 из 132/)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Район или проверочная точка"), {
-    target: { value: "osm-226927" },
+  expect(screen.getByText(/Найдено 1 из 12/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Территория или проверочная точка"), {
+    target: { value: "osm-2162196" },
   });
   await waitFor(() =>
     expect(
-      screen.getByText(/Внутренняя расчётная точка района:/),
+      screen.getByText(/Внутренняя расчётная точка территории:/),
     ).toBeInTheDocument(),
   );
-  fireEvent.change(screen.getByLabelText("Поиск района"), {
+  fireEvent.change(screen.getByLabelText("Поиск территории"), {
     target: { value: "неттакогорайона" },
   });
-  expect(screen.getByText(/Найдено 0 из 132/)).toBeInTheDocument();
-  expect(screen.getByLabelText("Район или проверочная точка")).toHaveValue(
-    "osm-226927",
+  expect(screen.getByText(/Найдено 0 из 12/)).toBeInTheDocument();
+  expect(screen.getByLabelText("Территория или проверочная точка")).toHaveValue(
+    "osm-2162196",
   );
 });
 it("announces partial and cooldown in separate polite status regions, not alerts", async () => {
@@ -261,4 +268,49 @@ it("announces partial and cooldown in separate polite status regions, not alerts
   expect(cooldown).toHaveAttribute("role", "status");
   expect(cooldown).toHaveAttribute("aria-live", "polite");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+it.each(["unknown", "", "{broken", "spb"])(
+  "canonicalizes stored %j before the first request",
+  async (stored) => {
+    localStorage.setItem("meteoradar.location", stored);
+    const id = stored === "spb" ? "spb" : "moscow";
+    const observed: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      observed.push(url);
+      expect(localStorage.getItem("meteoradar.location")).toBe(id);
+      return Response.json({
+        ...data,
+        location: LOCATIONS.find((l) => l.id === id),
+      });
+    });
+    const view = mount();
+    await screen.findByText("Текущая модельная оценка");
+    expect(observed).toEqual(["/api/v1/forecast?locationId=" + id]);
+    view.unmount();
+    mount();
+    await screen.findByText("Текущая модельная оценка");
+    expect(localStorage.getItem("meteoradar.location")).toBe(id);
+    expect(observed).toEqual(
+      Array(2).fill("/api/v1/forecast?locationId=" + id),
+    );
+  },
+);
+it("remains usable when persisted settings cannot be read or written", async () => {
+  vi.stubGlobal("localStorage", {
+    getItem() {
+      throw Error("blocked");
+    },
+    setItem() {
+      throw Error("blocked");
+    },
+  });
+  const observed: string[] = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    observed.push(url);
+    return Response.json(data);
+  });
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  expect(observed).toEqual(["/api/v1/forecast?locationId=moscow"]);
 });

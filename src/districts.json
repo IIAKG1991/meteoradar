@@ -1,1457 +1,149 @@
 {
-  "version": "osm-8b5af655cdbc8f99",
+  "version": "osm-191edf5b61901f32",
   "locations": [
     {
-      "id": "osm-226927",
-      "name": "район Кунцево",
-      "cityId": "moscow",
-      "latitude": 55.74500710572203,
-      "longitude": 37.38638458397522,
-      "relationId": 226927,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-240229",
-      "name": "район Крылатское",
-      "cityId": "moscow",
-      "latitude": 55.760837614450075,
-      "longitude": 37.421141010360735,
-      "relationId": 240229,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-364001",
-      "name": "Мещанский район",
-      "cityId": "moscow",
-      "latitude": 55.78194285219269,
-      "longitude": 37.62769975722808,
-      "relationId": 364001,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-364551",
-      "name": "район Сокольники",
-      "cityId": "moscow",
-      "latitude": 55.801920683280954,
-      "longitude": 37.6749604903885,
-      "relationId": 364551,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-380704",
-      "name": "район Коммунарка",
-      "cityId": "moscow",
-      "latitude": 55.57840056738358,
-      "longitude": 37.44961879133376,
-      "relationId": 380704,
-      "parentRelationId": 2263058,
-      "adminLevel": "8",
-      "osmStatus": "ru:муниципальный округ"
-    },
-    {
-      "id": "osm-380705",
-      "name": "Филимонковский район",
-      "cityId": "moscow",
-      "latitude": 55.53533304216461,
-      "longitude": 37.222654904020686,
-      "relationId": 380705,
-      "parentRelationId": 2263058,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-380708",
-      "name": "район Внуково",
-      "cityId": "moscow",
-      "latitude": 55.61933354056283,
-      "longitude": 37.270968643164444,
-      "relationId": 380708,
-      "parentRelationId": 2263058,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-428431",
-      "name": "район Хорошёво-Мнёвники",
-      "cityId": "moscow",
-      "latitude": 55.77671663109742,
-      "longitude": 37.470618998822026,
-      "relationId": 428431,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-431464",
-      "name": "район Щукино",
-      "cityId": "moscow",
-      "latitude": 55.8017590737915,
-      "longitude": 37.47979959573975,
-      "relationId": 431464,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-434560",
-      "name": "район Строгино",
-      "cityId": "moscow",
-      "latitude": 55.80510762827607,
-      "longitude": 37.40279854300078,
-      "relationId": 434560,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-442733",
-      "name": "район Митино",
-      "cityId": "moscow",
-      "latitude": 55.84319004465179,
-      "longitude": 37.36474020996552,
-      "relationId": 442733,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-442741",
-      "name": "район Куркино",
-      "cityId": "moscow",
-      "latitude": 55.889992477005016,
-      "longitude": 37.3895367337738,
-      "relationId": 442741,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-444812",
-      "name": "район Кузьминки",
-      "cityId": "moscow",
-      "latitude": 55.70159014978942,
-      "longitude": 37.76931537499694,
-      "relationId": 444812,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-444908",
-      "name": "Донской район",
-      "cityId": "moscow",
-      "latitude": 55.70806863336487,
-      "longitude": 37.59759781067809,
-      "relationId": 444908,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445273",
-      "name": "район Левобережный",
-      "cityId": "moscow",
-      "latitude": 55.858977436375426,
-      "longitude": 37.469239277290356,
-      "relationId": 445273,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445274",
-      "name": "район Ховрино",
-      "cityId": "moscow",
-      "latitude": 55.86857331142273,
-      "longitude": 37.48840089787901,
-      "relationId": 445274,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445275",
-      "name": "район Западное Дегунино",
-      "cityId": "moscow",
-      "latitude": 55.87873945373994,
-      "longitude": 37.510267367362985,
-      "relationId": 445275,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445276",
-      "name": "Тимирязевский район",
-      "cityId": "moscow",
-      "latitude": 55.82393385894623,
-      "longitude": 37.55597324280549,
-      "relationId": 445276,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445277",
-      "name": "район Коптево",
-      "cityId": "moscow",
-      "latitude": 55.83199701387024,
-      "longitude": 37.52280922795716,
-      "relationId": 445277,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445278",
-      "name": "Дмитровский район",
-      "cityId": "moscow",
-      "latitude": 55.891664683810404,
-      "longitude": 37.52955916905212,
-      "relationId": 445278,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445279",
-      "name": "район Северное Тушино",
-      "cityId": "moscow",
-      "latitude": 55.86393860196993,
-      "longitude": 37.432912254740906,
-      "relationId": 445279,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445280",
-      "name": "район Сокол",
-      "cityId": "moscow",
-      "latitude": 55.806821419860825,
-      "longitude": 37.502975812487776,
-      "relationId": 445280,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445281",
-      "name": "Савёловский район",
-      "cityId": "moscow",
-      "latitude": 55.79955449875487,
-      "longitude": 37.57582746770019,
-      "relationId": 445281,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445282",
-      "name": "район Отрадное",
-      "cityId": "moscow",
-      "latitude": 55.86259399415284,
-      "longitude": 37.60499522552491,
-      "relationId": 445282,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445283",
-      "name": "Молжаниновский район",
-      "cityId": "moscow",
-      "latitude": 55.93533691935883,
-      "longitude": 37.3842264228897,
-      "relationId": 445283,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445284",
-      "name": "район Северный",
-      "cityId": "moscow",
-      "latitude": 55.9268531619629,
-      "longitude": 37.54451108696289,
-      "relationId": 445284,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445285",
-      "name": "район Восточное Дегунино",
-      "cityId": "moscow",
-      "latitude": 55.8868640694641,
-      "longitude": 37.558732761224356,
-      "relationId": 445285,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445297",
-      "name": "Головинский район",
-      "cityId": "moscow",
-      "latitude": 55.852700326983644,
-      "longitude": 37.521032795050054,
-      "relationId": 445297,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445298",
-      "name": "район Беговой",
-      "cityId": "moscow",
-      "latitude": 55.78404275316773,
-      "longitude": 37.576940465399154,
-      "relationId": 445298,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-445299",
-      "name": "Хорошёвский район",
-      "cityId": "moscow",
-      "latitude": 55.779976403421024,
-      "longitude": 37.52562292949525,
-      "relationId": 445299,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446078",
-      "name": "Войковский район",
-      "cityId": "moscow",
-      "latitude": 55.824243180534374,
-      "longitude": 37.50270836636199,
-      "relationId": 446078,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446079",
-      "name": "район Аэропорт",
-      "cityId": "moscow",
-      "latitude": 55.80785117384033,
-      "longitude": 37.5328382576538,
-      "relationId": 446079,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446080",
-      "name": "район Южное Тушино",
-      "cityId": "moscow",
-      "latitude": 55.84146837403564,
-      "longitude": 37.40431036837157,
-      "relationId": 446080,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446081",
-      "name": "район Покровское-Стрешнево",
-      "cityId": "moscow",
-      "latitude": 55.822806470446785,
-      "longitude": 37.43696052208252,
-      "relationId": 446081,
-      "parentRelationId": 446092,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446082",
-      "name": "Бескудниковский район",
-      "cityId": "moscow",
-      "latitude": 55.87051376828156,
-      "longitude": 37.55161403585662,
-      "relationId": 446082,
-      "parentRelationId": 162903,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446083",
-      "name": "Алтуфьевский район",
-      "cityId": "moscow",
-      "latitude": 55.87849209055786,
-      "longitude": 37.5772528081848,
-      "relationId": 446083,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446084",
-      "name": "район Лианозово",
-      "cityId": "moscow",
-      "latitude": 55.899417158076474,
-      "longitude": 37.57514686801909,
-      "relationId": 446084,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446085",
-      "name": "район Бибирево",
-      "cityId": "moscow",
-      "latitude": 55.89293681637269,
-      "longitude": 37.608358746810914,
-      "relationId": 446085,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446086",
-      "name": "район Северное Медведково",
-      "cityId": "moscow",
-      "latitude": 55.88712228679198,
-      "longitude": 37.650995407885745,
-      "relationId": 446086,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446087",
-      "name": "район Южное Медведково",
-      "cityId": "moscow",
-      "latitude": 55.8774782187851,
-      "longitude": 37.62876129300689,
-      "relationId": 446087,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446111",
-      "name": "район Фили-Давыдково",
-      "cityId": "moscow",
-      "latitude": 55.725801647988895,
-      "longitude": 37.46031577527162,
-      "relationId": 446111,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446112",
-      "name": "район Филёвский Парк",
-      "cityId": "moscow",
-      "latitude": 55.749882358613604,
-      "longitude": 37.49507855832674,
-      "relationId": 446112,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446114",
-      "name": "район Дорогомилово",
-      "cityId": "moscow",
-      "latitude": 55.73915772178345,
-      "longitude": 37.550249898248275,
-      "relationId": 446114,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446115",
-      "name": "район Раменки",
-      "cityId": "moscow",
-      "latitude": 55.70671372770233,
-      "longitude": 37.51609138118743,
-      "relationId": 446115,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446116",
-      "name": "район Солнцево",
-      "cityId": "moscow",
-      "latitude": 55.64646584297484,
-      "longitude": 37.42079720794066,
-      "relationId": 446116,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446117",
-      "name": "район Ново-Переделкино",
-      "cityId": "moscow",
-      "latitude": 55.64562396158981,
-      "longitude": 37.35518000436631,
-      "relationId": 446117,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446271",
-      "name": "Ярославский район",
-      "cityId": "moscow",
-      "latitude": 55.8622852945076,
-      "longitude": 37.698611954428856,
-      "relationId": 446271,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-446272",
-      "name": "район Ростокино",
-      "cityId": "moscow",
-      "latitude": 55.83745993358459,
-      "longitude": 37.647923769015485,
-      "relationId": 446272,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455184",
-      "name": "район Текстильщики",
-      "cityId": "moscow",
-      "latitude": 55.70061435446167,
-      "longitude": 37.73932069362183,
-      "relationId": 455184,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455203",
-      "name": "район Люблино",
-      "cityId": "moscow",
-      "latitude": 55.67734015082093,
-      "longitude": 37.744237025271595,
-      "relationId": 455203,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455208",
-      "name": "район Капотня",
-      "cityId": "moscow",
-      "latitude": 55.64352594387208,
-      "longitude": 37.79941260017088,
-      "relationId": 455208,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455222",
-      "name": "район Марьино",
-      "cityId": "moscow",
-      "latitude": 55.65456692941894,
-      "longitude": 37.75427926799318,
-      "relationId": 455222,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455451",
-      "name": "район Печатники",
-      "cityId": "moscow",
-      "latitude": 55.70732809277039,
-      "longitude": 37.71163114689636,
-      "relationId": 455451,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455460",
-      "name": "район Нагатинский Затон",
-      "cityId": "moscow",
-      "latitude": 55.68412128515242,
-      "longitude": 37.67900923054275,
-      "relationId": 455460,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455528",
-      "name": "район Москворечье-Сабурово",
-      "cityId": "moscow",
-      "latitude": 55.64588165687562,
-      "longitude": 37.66839799506531,
-      "relationId": 455528,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-455539",
-      "name": "район Орехово-Борисово Северное",
-      "cityId": "moscow",
-      "latitude": 55.61862307837066,
-      "longitude": 37.69927529286652,
-      "relationId": 455539,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-456807",
-      "name": "район Орехово-Борисово Южное",
-      "cityId": "moscow",
-      "latitude": 55.60143191824035,
-      "longitude": 37.72696892330627,
-      "relationId": 456807,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-531264",
-      "name": "район Зябликово",
-      "cityId": "moscow",
-      "latitude": 55.62145757355042,
-      "longitude": 37.740052794967646,
-      "relationId": 531264,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-531287",
-      "name": "район Братеево",
-      "cityId": "moscow",
-      "latitude": 55.63301815532227,
-      "longitude": 37.77157319643555,
-      "relationId": 531287,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-535655",
-      "name": "район Нагатино-Садовники",
-      "cityId": "moscow",
-      "latitude": 55.67112652830047,
-      "longitude": 37.6462066577591,
-      "relationId": 535655,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-535662",
-      "name": "Нагорный район",
-      "cityId": "moscow",
-      "latitude": 55.649350026403816,
-      "longitude": 37.61397005721435,
-      "relationId": 535662,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-535680",
-      "name": "район Чертаново Северное",
-      "cityId": "moscow",
-      "latitude": 55.63118748192139,
-      "longitude": 37.6106703966675,
-      "relationId": 535680,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-548619",
-      "name": "район Выхино-Жулебино",
-      "cityId": "moscow",
-      "latitude": 55.69729995819091,
-      "longitude": 37.819714896887206,
-      "relationId": 548619,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-574667",
-      "name": "район Вешняки",
-      "cityId": "moscow",
-      "latitude": 55.729813056762694,
-      "longitude": 37.82478075402834,
-      "relationId": 574667,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-950639",
-      "name": "район Бирюлёво Восточное",
-      "cityId": "moscow",
-      "latitude": 55.591505140640244,
-      "longitude": 37.6765420268463,
-      "relationId": 950639,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-950641",
-      "name": "район Царицыно",
-      "cityId": "moscow",
-      "latitude": 55.62525641831055,
-      "longitude": 37.64388131069337,
-      "relationId": 950641,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-950658",
-      "name": "район Бирюлёво Западное",
-      "cityId": "moscow",
-      "latitude": 55.58835833391724,
-      "longitude": 37.638874780157465,
-      "relationId": 950658,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-950664",
-      "name": "район Чертаново Южное",
-      "cityId": "moscow",
-      "latitude": 55.58965639280701,
-      "longitude": 37.597218474234005,
-      "relationId": 950664,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-951305",
-      "name": "район Чертаново Центральное",
-      "cityId": "moscow",
-      "latitude": 55.614176422900385,
-      "longitude": 37.59460572456054,
-      "relationId": 951305,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-951334",
-      "name": "район Ясенево",
-      "cityId": "moscow",
-      "latitude": 55.608551621265406,
-      "longitude": 37.54827977076798,
-      "relationId": 951334,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-951336",
-      "name": "район Тёплый Стан",
-      "cityId": "moscow",
-      "latitude": 55.628577024696355,
-      "longitude": 37.49328934723968,
-      "relationId": 951336,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-952191",
-      "name": "район Коньково",
-      "cityId": "moscow",
-      "latitude": 55.64287862449036,
-      "longitude": 37.53127850231629,
-      "relationId": 952191,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1250526",
-      "name": "Алексеевский район",
-      "cityId": "moscow",
-      "latitude": 55.81355765433959,
-      "longitude": 37.64866196906128,
-      "relationId": 1250526,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1250618",
-      "name": "район Свиблово",
-      "cityId": "moscow",
-      "latitude": 55.854276465808105,
-      "longitude": 37.64112098277587,
-      "relationId": 1250618,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1250619",
-      "name": "Останкинский район",
-      "cityId": "moscow",
-      "latitude": 55.8271242178543,
-      "longitude": 37.61835596835176,
-      "relationId": 1250619,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1250724",
-      "name": "район Марфино",
-      "cityId": "moscow",
-      "latitude": 55.82722766431884,
-      "longitude": 37.59689200797118,
-      "relationId": 1250724,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1252407",
-      "name": "район Марьина Роща",
-      "cityId": "moscow",
-      "latitude": 55.79814667030029,
-      "longitude": 37.60760303262939,
-      "relationId": 1252407,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1252424",
-      "name": "Бутырский район",
-      "cityId": "moscow",
-      "latitude": 55.81379448143157,
-      "longitude": 37.59221619069366,
-      "relationId": 1252424,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1252448",
-      "name": "Лосиноостровский район",
-      "cityId": "moscow",
-      "latitude": 55.883065609829714,
-      "longitude": 37.69341736180726,
-      "relationId": 1252448,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1252465",
-      "name": "Бабушкинский район",
-      "cityId": "moscow",
-      "latitude": 55.8661517221695,
-      "longitude": 37.66557586050262,
-      "relationId": 1252465,
-      "parentRelationId": 1252558,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255563",
-      "name": "Рязанский район",
-      "cityId": "moscow",
-      "latitude": 55.72433316764223,
-      "longitude": 37.766714973373425,
-      "relationId": 1255563,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255576",
-      "name": "район Косино-Ухтомский",
-      "cityId": "moscow",
-      "latitude": 55.71636130750731,
-      "longitude": 37.86004435057373,
-      "relationId": 1255576,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255577",
-      "name": "район Некрасовка",
-      "cityId": "moscow",
-      "latitude": 55.68625129081345,
-      "longitude": 37.94264619850693,
-      "relationId": 1255577,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255602",
-      "name": "район Новокосино",
-      "cityId": "moscow",
-      "latitude": 55.73789829234008,
-      "longitude": 37.85736881130981,
-      "relationId": 1255602,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255680",
-      "name": "район Северное Измайлово",
-      "cityId": "moscow",
-      "latitude": 55.80849614786378,
-      "longitude": 37.83504481138914,
-      "relationId": 1255680,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255704",
-      "name": "район Восточное Измайлово",
-      "cityId": "moscow",
-      "latitude": 55.79596516694031,
-      "longitude": 37.83363811443176,
-      "relationId": 1255704,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255775",
-      "name": "район Восточный",
-      "cityId": "moscow",
-      "latitude": 55.813777295190434,
-      "longitude": 37.86650530515135,
-      "relationId": 1255775,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255942",
-      "name": "район Замоскворечье",
-      "cityId": "moscow",
-      "latitude": 55.73472381748963,
-      "longitude": 37.63555342358094,
-      "relationId": 1255942,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1255987",
-      "name": "район Хамовники",
-      "cityId": "moscow",
-      "latitude": 55.731434509753406,
-      "longitude": 37.5794973383667,
-      "relationId": 1255987,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257218",
-      "name": "Красносельский район",
-      "cityId": "moscow",
-      "latitude": 55.77902723194427,
-      "longitude": 37.654247736344914,
-      "relationId": 1257218,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257403",
-      "name": "район Южное Бутово",
-      "cityId": "moscow",
-      "latitude": 55.53804609027709,
-      "longitude": 37.52770045130006,
-      "relationId": 1257403,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257455",
-      "name": "район Северное Бутово",
-      "cityId": "moscow",
-      "latitude": 55.56776655318146,
-      "longitude": 37.57013417525788,
-      "relationId": 1257455,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257472",
-      "name": "Можайский район",
-      "cityId": "moscow",
-      "latitude": 55.71556790474091,
-      "longitude": 37.401147493025206,
-      "relationId": 1257472,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257484",
-      "name": "район Арбат",
-      "cityId": "moscow",
-      "latitude": 55.75176037800291,
-      "longitude": 37.587363663305666,
-      "relationId": 1257484,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1257786",
-      "name": "Тверской район",
-      "cityId": "moscow",
-      "latitude": 55.77277749151306,
-      "longitude": 37.608468767007444,
-      "relationId": 1257786,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1275551",
-      "name": "Пресненский район",
-      "cityId": "moscow",
-      "latitude": 55.76115487897186,
-      "longitude": 37.54695066426543,
-      "relationId": 1275551,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1275608",
-      "name": "Таганский район",
-      "cityId": "moscow",
-      "latitude": 55.74247426119995,
-      "longitude": 37.65779631334839,
-      "relationId": 1275608,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1275627",
-      "name": "район Якиманка",
-      "cityId": "moscow",
-      "latitude": 55.73697906048585,
-      "longitude": 37.61562415784911,
-      "relationId": 1275627,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
+      "id": "osm-162903",
+      "name": "Северный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.85589271253242,
+      "longitude": 37.52685799266625,
+      "relationId": 162903,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
     {
-      "id": "osm-1278046",
-      "name": "Нижегородский район",
-      "cityId": "moscow",
-      "latitude": 55.731171402633656,
-      "longitude": 37.70768530943909,
-      "relationId": 1278046,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1278064",
-      "name": "район Лефортово",
-      "cityId": "moscow",
-      "latitude": 55.756601424740616,
-      "longitude": 37.704957330075054,
-      "relationId": 1278064,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1278096",
-      "name": "Южнопортовый район",
-      "cityId": "moscow",
-      "latitude": 55.71809863115541,
-      "longitude": 37.67196345798033,
-      "relationId": 1278096,
-      "parentRelationId": 1278703,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1281209",
-      "name": "Даниловский район",
-      "cityId": "moscow",
-      "latitude": 55.7039264245758,
-      "longitude": 37.64826174692078,
-      "relationId": 1281209,
-      "parentRelationId": 1282181,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1281220",
-      "name": "Академический район",
-      "cityId": "moscow",
-      "latitude": 55.688881308869945,
-      "longitude": 37.57960722051852,
-      "relationId": 1281220,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1281263",
-      "name": "район Черёмушки",
-      "cityId": "moscow",
-      "latitude": 55.6657161978775,
-      "longitude": 37.56486529583587,
-      "relationId": 1281263,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1281648",
-      "name": "Гагаринский район",
-      "cityId": "moscow",
-      "latitude": 55.70189029014893,
-      "longitude": 37.56227520679932,
-      "relationId": 1281648,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1281702",
-      "name": "Ломоносовский район",
-      "cityId": "moscow",
-      "latitude": 55.67700881383972,
-      "longitude": 37.53571855298158,
-      "relationId": 1281702,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292211",
-      "name": "район Котловка",
-      "cityId": "moscow",
-      "latitude": 55.675854955026246,
-      "longitude": 37.596687212161264,
-      "relationId": 1292211,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292286",
-      "name": "район Зюзино",
-      "cityId": "moscow",
-      "latitude": 55.65370406456299,
-      "longitude": 37.59379025438233,
-      "relationId": 1292286,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292499",
-      "name": "Обручевский район",
-      "cityId": "moscow",
-      "latitude": 55.664883119129954,
-      "longitude": 37.52475879923858,
-      "relationId": 1292499,
-      "parentRelationId": 1304596,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292679",
-      "name": "район Проспект Вернадского",
-      "cityId": "moscow",
-      "latitude": 55.67815236681214,
-      "longitude": 37.499451303164676,
-      "relationId": 1292679,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292731",
-      "name": "район Тропарёво-Никулино",
-      "cityId": "moscow",
-      "latitude": 55.66158562564925,
-      "longitude": 37.46995779979325,
-      "relationId": 1292731,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1292749",
-      "name": "район Очаково-Матвеевское",
-      "cityId": "moscow",
-      "latitude": 55.68604699018096,
-      "longitude": 37.437527872193904,
-      "relationId": 1292749,
-      "parentRelationId": 226149,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1298976",
-      "name": "район Новогиреево",
-      "cityId": "moscow",
-      "latitude": 55.75149379656829,
-      "longitude": 37.81354707796172,
-      "relationId": 1298976,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1299013",
-      "name": "район Перово",
-      "cityId": "moscow",
-      "latitude": 55.749181630194094,
-      "longitude": 37.76676833572389,
-      "relationId": 1299013,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1299031",
-      "name": "район Соколиная Гора",
-      "cityId": "moscow",
-      "latitude": 55.77543085750581,
-      "longitude": 37.73058815487519,
-      "relationId": 1299031,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1299106",
-      "name": "район Преображенское",
-      "cityId": "moscow",
-      "latitude": 55.79666245188905,
-      "longitude": 37.72209277322695,
-      "relationId": 1299106,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1319060",
-      "name": "район Богородское",
-      "cityId": "moscow",
-      "latitude": 55.81517588359986,
-      "longitude": 37.709776946417236,
-      "relationId": 1319060,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1319078",
-      "name": "район Метрогородок",
-      "cityId": "moscow",
-      "latitude": 55.84239071612321,
-      "longitude": 37.74619708055649,
-      "relationId": 1319078,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1319142",
-      "name": "район Гольяново",
-      "cityId": "moscow",
-      "latitude": 55.82636812622375,
-      "longitude": 37.80073479931337,
-      "relationId": 1319142,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1319245",
-      "name": "район Измайлово",
-      "cityId": "moscow",
-      "latitude": 55.782715936004635,
-      "longitude": 37.763077023394786,
-      "relationId": 1319245,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1319263",
-      "name": "район Ивановское",
-      "cityId": "moscow",
-      "latitude": 55.773608933738714,
-      "longitude": 37.82680001025544,
-      "relationId": 1319263,
-      "parentRelationId": 1320234,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1320371",
-      "name": "район Крюково",
-      "cityId": "moscow",
-      "latitude": 55.97451000238189,
-      "longitude": 37.16082970811921,
-      "relationId": 1320371,
-      "parentRelationId": 1320358,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1320424",
-      "name": "район Старое Крюково",
-      "cityId": "moscow",
-      "latitude": 55.97955159855042,
-      "longitude": 37.20361125777894,
-      "relationId": 1320424,
-      "parentRelationId": 1320358,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1320510",
-      "name": "район Силино",
-      "cityId": "moscow",
-      "latitude": 56.001409863111874,
-      "longitude": 37.16723133871308,
-      "relationId": 1320510,
-      "parentRelationId": 1320358,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1320566",
-      "name": "район Матушкино",
-      "cityId": "moscow",
-      "latitude": 56.00823452260589,
-      "longitude": 37.20459979510956,
-      "relationId": 1320566,
-      "parentRelationId": 1320358,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1320570",
-      "name": "район Савёлки",
-      "cityId": "moscow",
-      "latitude": 55.99088783729248,
-      "longitude": 37.2358982802124,
-      "relationId": 1320570,
-      "parentRelationId": 1320358,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1693596",
-      "name": "район Бекасово",
-      "cityId": "moscow",
-      "latitude": 55.41820029715119,
-      "longitude": 36.92256160373381,
-      "relationId": 1693596,
-      "parentRelationId": 2263059,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
-    {
-      "id": "osm-1703093",
-      "name": "район Троицк",
-      "cityId": "moscow",
-      "latitude": 55.49820325247954,
-      "longitude": 37.35467933704376,
-      "relationId": 1703093,
-      "parentRelationId": 2263059,
-      "adminLevel": "8",
-      "osmStatus": "ru:городской округ"
-    },
-    {
-      "id": "osm-1703095",
-      "name": "район Щербинка",
-      "cityId": "moscow",
-      "latitude": 55.48845627840347,
-      "longitude": 37.51438813684617,
-      "relationId": 1703095,
-      "parentRelationId": 2263058,
-      "adminLevel": "8",
-      "osmStatus": "ru:муниципальный округ"
-    },
-    {
-      "id": "osm-2092922",
-      "name": "район Вороново",
-      "cityId": "moscow",
-      "latitude": 55.28926498275871,
-      "longitude": 37.10669886619988,
-      "relationId": 2092922,
-      "parentRelationId": 2263059,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
+      "id": "osm-226149",
+      "name": "Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.69346997336273,
+      "longitude": 37.463617003224165,
+      "relationId": 226149,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
     {
-      "id": "osm-2092925",
-      "name": "Краснопахорский район",
-      "cityId": "moscow",
-      "latitude": 55.43884848209954,
-      "longitude": 37.21460456364783,
-      "relationId": 2092925,
-      "parentRelationId": 2263059,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
-    },
+      "id": "osm-446092",
+      "name": "Северо-Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.81744365673143,
+      "longitude": 37.434163355480194,
+      "relationId": 446092,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
     {
-      "id": "osm-2162195",
-      "name": "Басманный район",
-      "cityId": "moscow",
-      "latitude": 55.76841755466004,
-      "longitude": 37.676711340921024,
-      "relationId": 2162195,
-      "parentRelationId": 2162196,
-      "adminLevel": "8",
-      "osmStatus": "ru:внутригородская территория города федерального значения"
+      "id": "osm-1252558",
+      "name": "Северо-Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.852403476980975,
+      "longitude": 37.62454563935584,
+      "relationId": 1252558,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1278703",
+      "name": "Юго-Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.68931512329026,
+      "longitude": 37.75697455820543,
+      "relationId": 1278703,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1282181",
+      "name": "Южный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.61802153983269,
+      "longitude": 37.64431106967661,
+      "relationId": 1282181,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1304596",
+      "name": "Юго-Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.63166816240005,
+      "longitude": 37.53536722006912,
+      "relationId": 1304596,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1320234",
+      "name": "Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.7941556231163,
+      "longitude": 37.77157780978012,
+      "relationId": 1320234,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1320358",
+      "name": "Зеленоградский административный округ",
+      "cityId": "moscow",
+      "latitude": 55.987404858593756,
+      "longitude": 37.185481260156244,
+      "relationId": 1320358,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2162196",
+      "name": "Центральный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.76017545044707,
+      "longitude": 37.63789164813995,
+      "relationId": 2162196,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2263058",
+      "name": "Новомосковский административный округ",
+      "cityId": "moscow",
+      "latitude": 55.55758294641456,
+      "longitude": 37.21673700451546,
+      "relationId": 2263058,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2263059",
+      "name": "Троицкий административный округ",
+      "cityId": "moscow",
+      "latitude": 55.379631968964006,
+      "longitude": 37.27168955100747,
+      "relationId": 2263059,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
     },
     {
       "id": "osm-337424",
@@ -1461,6 +153,7 @@
       "longitude": 30.590966340597912,
       "relationId": 337424,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1472,6 +165,7 @@
       "longitude": 30.411257919653515,
       "relationId": 338635,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1483,6 +177,7 @@
       "longitude": 30.327817432465743,
       "relationId": 338636,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1494,6 +189,7 @@
       "longitude": 30.153049126477814,
       "relationId": 363103,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1505,6 +201,7 @@
       "longitude": 29.75375705839195,
       "relationId": 367375,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1516,6 +213,7 @@
       "longitude": 30.456284886684788,
       "relationId": 368287,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1527,6 +225,7 @@
       "longitude": 30.399773691306304,
       "relationId": 369514,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1538,6 +237,7 @@
       "longitude": 30.30238733793488,
       "relationId": 1114193,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1549,6 +249,7 @@
       "longitude": 30.256792809129326,
       "relationId": 1114252,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1560,6 +261,7 @@
       "longitude": 30.334816223778155,
       "relationId": 1114354,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1571,6 +273,7 @@
       "longitude": 30.402596116826633,
       "relationId": 1114806,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1582,6 +285,7 @@
       "longitude": 30.26490590188866,
       "relationId": 1114809,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1593,6 +297,7 @@
       "longitude": 30.47103815562782,
       "relationId": 1114895,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1604,6 +309,7 @@
       "longitude": 30.36990272691193,
       "relationId": 1114902,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1615,6 +321,7 @@
       "longitude": 30.297765559304796,
       "relationId": 1114905,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1626,6 +333,7 @@
       "longitude": 29.76452485179138,
       "relationId": 1115082,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1637,6 +345,7 @@
       "longitude": 30.014220672895444,
       "relationId": 1115366,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
     },
@@ -1648,8 +357,1463 @@
       "longitude": 30.264248355036163,
       "relationId": 1115367,
       "parentRelationId": 337422,
+      "territoryType": "район",
       "adminLevel": "5",
       "osmStatus": "ru:внутригородской район"
+    }
+  ],
+  "legacyParents": [
+    {
+      "from": "osm-446079",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445298",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446082",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446078",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445285",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445297",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445278",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445275",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445277",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445273",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445283",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445281",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445280",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445276",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445274",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445299",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446114",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-240229",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-226927",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257472",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446117",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292749",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292679",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446115",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446116",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292731",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446112",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446111",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-442741",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-442733",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446081",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445279",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-434560",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-428431",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-431464",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446080",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250526",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446083",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252465",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446085",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252424",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446084",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252448",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250724",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252407",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250619",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445282",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446272",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250618",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446086",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445284",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446087",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446271",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-548619",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455208",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-444812",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278064",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455203",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455222",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255577",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278046",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455451",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255563",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455184",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278096",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950639",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950658",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-531287",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281209",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-444908",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-531264",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455528",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535655",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455460",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535662",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455539",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-456807",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950641",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535680",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951305",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950664",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281220",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281648",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292286",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-952191",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292211",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281702",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292499",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257455",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951336",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281263",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257403",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951334",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319060",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-574667",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255704",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255775",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319142",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319263",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319245",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255576",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319078",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1298976",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255602",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299013",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299106",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255680",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299031",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-364551",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320371",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320566",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320570",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320510",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320424",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257484",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2162195",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255942",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257218",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-364001",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275551",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275608",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257786",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255987",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275627",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1703095",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380708",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380704",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380705",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1703093",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2092922",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1693596",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2092925",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
     }
   ]
 }

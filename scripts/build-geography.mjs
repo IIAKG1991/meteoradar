@@ -10,11 +10,46 @@ const read = (n) => JSON.parse(readFileSync(n, "utf8"));
 const meta = (n) =>
   JSON.parse(read("data/geography/raw/" + n + "-metadata.json").body).elements;
 const parents = meta("children"),
-  moscow = meta("districts");
+  moscow = parents.filter(
+    (e) => e.tags.official_status === "ru:внутригородской округ",
+  );
 const spb = parents.filter(
   (e) => e.tags.official_status === "ru:внутригородской район",
 );
-const sources = read("data/geography/sources.json");
+assert.equal(moscow.length, 12);
+assert.equal(spb.length, 18);
+const sources = [
+  ...read("data/geography/okrug-sources.json"),
+  ...read("data/geography/sources.json").filter((s) =>
+    spb.some((p) => p.id === s.id),
+  ),
+];
+assert.equal(sources.length, 30);
+const provenance = {
+  source:
+    "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+  revision: "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+  effectiveDate: "2026-12-02",
+  legalAccuracy: false,
+};
+const legacyParents = moscow.flatMap((p) =>
+  p.members
+    .filter((m) => m.type === "relation")
+    .map((m) => ({
+      from: "osm-" + m.ref,
+      to: "osm-" + p.id,
+      verified: true,
+      provenance,
+    })),
+);
+assert.equal(legacyParents.length, 132);
+assert.equal(new Set(legacyParents.map((m) => m.from)).size, 132);
+assert.deepEqual(
+  legacyParents.map((m) => m.from).sort(),
+  meta("districts")
+    .map((d) => "osm-" + d.id)
+    .sort(),
+);
 assert.equal(new Set(sources.map((s) => s.id)).size, sources.length);
 const features = [],
   locations = [];
@@ -35,14 +70,18 @@ for (const rel of [...moscow, ...spb]) {
   assert(latest);
   assert.equal(latest.tags.boundary, "administrative");
   const cityId = moscow.some((e) => e.id === rel.id) ? "moscow" : "spb";
-  assert.equal(latest.tags.admin_level, cityId === "moscow" ? "8" : "5");
-  const parent =
-    cityId === "moscow"
-      ? parents.find((e) =>
-          e.members.some((m) => m.type === "relation" && m.ref === rel.id),
-        )
-      : null;
-  assert(cityId === "spb" || parent);
+  assert.equal(latest.tags.admin_level, "5");
+  if (cityId === "moscow")
+    assert.deepEqual(
+      latest.members
+        .filter((m) => m.type === "relation")
+        .map((m) => m.ref)
+        .sort((a, b) => a - b),
+      rel.members
+        .filter((m) => m.type === "relation")
+        .map((m) => m.ref)
+        .sort((a, b) => a - b),
+    );
   const converted = osmtogeojson(raw, { flatProperties: false }).features.find(
     (f) => f.id === "relation/" + rel.id,
   );
@@ -63,7 +102,8 @@ for (const rel of [...moscow, ...spb]) {
     latitude: point[1],
     longitude: point[0],
     relationId: rel.id,
-    parentRelationId: parent?.id ?? 337422,
+    parentRelationId: cityId === "moscow" ? 102269 : 337422,
+    territoryType: cityId === "moscow" ? "округ" : "район",
     adminLevel: latest.tags.admin_level,
     osmStatus: latest.tags.official_status ?? null,
   };
@@ -83,20 +123,37 @@ mkdirSync("public/geography", { recursive: true });
 writeFileSync("public/geography/districts.json", json + "\n");
 writeFileSync(
   "src/districts.json",
-  JSON.stringify({ version, locations }, null, 2) + "\n",
+  JSON.stringify({ version, locations, legacyParents }, null, 2) + "\n",
 );
 writeFileSync(
   "public/geography/manifest.json",
   JSON.stringify(
     {
       version,
-      status: "provisional",
+      status: "reference",
+      disclaimer:
+        "Границы справочные, по данным OpenStreetMap; не предназначены для юридического определения границ",
+      legalAccuracy: false,
+      catalogProvenance: provenance,
+      geometryProvenance: {
+        source:
+          "OSM full relations; Moscow retrieved 2026-12-04, SPb retained 2026-12-02",
+        revision:
+          "Per-relation version/timestamp in sources; not an atomic snapshot",
+        effectiveDate: null,
+        verification:
+          "OSM validity, topology diagnostics and visual review; not cadastral verification",
+      },
+      hierarchySha256: hash(
+        readFileSync("data/geography/raw/children-metadata.json"),
+      ),
+      migrationCount: legacyParents.length,
       license: "ODbL-1.0",
       attribution: "© OpenStreetMap contributors",
       licenseUrl: "https://www.openstreetmap.org/copyright",
       geometrySha256: hash(json + "\n"),
       selection:
-        "Москва: дочерние relations уровня 8 из 12 округов города 102269; Санкт-Петербург: дочерние районы уровня 5 города 337422. Не официальная сверка.",
+        "Москва: 12 административных округов уровня 5 города 102269; Санкт-Петербург: 18 административных районов уровня 5 города 337422, не МО. Две городские опорные точки не входят в 30 территорий.",
       simplification:
         "None: original shared boundaries, components and holes preserved. No rounding.",
       counts: {

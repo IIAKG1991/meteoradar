@@ -121,11 +121,11 @@ it("provides temperature and precipitation scales, wind convention and Russian u
   expect(mapUnit("precipitation")).toBe("мм");
   expect(mapUnit("pressure_msl")).toBe("гПа");
   expect([1, 2, 5, 11, 21, 22].map(districtCount)).toEqual([
-    "район",
-    "района",
-    "районов",
-    "районов",
-    "район",
-    "района",
+    "территория",
+    "территории",
+    "территорий",
+    "территорий",
+    "территория",
+    "территории",
   ]);
 });

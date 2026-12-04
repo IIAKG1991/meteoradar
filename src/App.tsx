@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { resolveLocation } from "./location";
 import { DistrictMap } from "./DistrictMap";
 import { districtCount } from "./MapWeather";
 import { useQuery } from "@tanstack/react-query";
@@ -233,10 +234,10 @@ function Provenance({ data }: { data: Bundle }) {
         Координаты ответа — метаданные пакета, не подтверждение отдельного узла
         каждой модели.{" "}
         {data.location.id.startsWith("osm-")
-          ? "Внутренняя расчётная точка района"
+          ? "Внутренняя расчётная точка территории"
           : "Проверочная точка города"}
         : {data.location.latitude}, {data.location.longitude}. География OSM
-        provisional; официальная сверка не завершена.
+        справочная; не для юридического определения границ.
       </p>
       <ul>
         {FAMILIES.map((m) => (
@@ -280,16 +281,17 @@ function Provenance({ data }: { data: Bundle }) {
         Настройки хранятся локально; последний прогноз — в IndexedDB не более 6
         часов для отображения. Сервер обращается к Open-Meteo. Нет аналитики,
         аккаунтов или геолокации. Кеш 30 минут локален для узла Cloudflare; не
-        глобальный ограничитель квоты. Защита публичной квоты и официальная
-        география — условия выпуска.
+        глобальный ограничитель квоты. Защита публичной квоты и техническая
+        проверка справочной географии — условия выпуска.
       </p>
     </details>
   );
 }
 export function App({ now = new Date() }: { now?: Date }) {
   const [location, setLocation] = useState(() => {
-    const id = setting("location", "moscow");
-    return LOCATIONS.some((l) => l.id === id) ? id : "moscow";
+    const { id } = resolveLocation(setting("location", "moscow"));
+    saveSetting("location", id);
+    return id;
   });
   const [search, setSearch] = useState("");
   const cityId = LOCATIONS.find((l) => l.id === location)!.cityId;
@@ -417,13 +419,19 @@ export function App({ now = new Date() }: { now?: Date }) {
               </label>
             </div>
             <p className="muted">
-              Каталог OSM provisional: официальная сверка состава не завершена.
-              Не наблюдение и не радар осадков. Проверочная точка города
-              доступна отдельно от районов.
+              Границы справочные, по данным OpenStreetMap; не предназначены для
+              юридического определения границ. Не наблюдение и не радар осадков.
+              Проверочная точка города доступна отдельно от административных
+              территорий и не является административной единицей.
+            </p>
+            <p>
+              {cityId === "moscow"
+                ? "Административные округа Москвы"
+                : "Административные районы Санкт-Петербурга"}
             </p>
             <div className="controls">
               <label>
-                Поиск района
+                Поиск территории
                 <input
                   type="search"
                   value={search}
@@ -431,7 +439,7 @@ export function App({ now = new Date() }: { now?: Date }) {
                 />
               </label>
               <label>
-                Район или проверочная точка
+                Территория или проверочная точка
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}

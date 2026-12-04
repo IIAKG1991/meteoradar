@@ -150,15 +150,25 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
   });
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
-  const map = page.getByRole("group", { name: "Карта районов", exact: true });
+  const map = page.getByRole("group", {
+    name: "Карта территорий",
+    exact: true,
+  });
   await expect(map).toBeVisible();
-  await expect(map.locator("path.district")).toHaveCount(132);
-  await page.getByLabel("Поиск района", { exact: true }).fill("Кунцево");
+  await expect(map.locator("path.district")).toHaveCount(12);
+  await map.screenshot({ path: info.outputPath("moscow-12-overview.png") });
   await page
-    .getByRole("combobox", { name: "Район или проверочная точка", exact: true })
-    .selectOption("osm-226927");
+    .getByLabel("Поиск территории", { exact: true })
+    .fill("Центральный");
+  await page
+    .getByRole("combobox", {
+      name: "Территория или проверочная точка",
+      exact: true,
+    })
+    .selectOption("osm-2162196");
   await expect.poll(() => requests).toBe(2);
   await expect(map.locator(".selected")).toHaveCount(1);
+  await expect(map.locator("path.district")).toHaveCount(12); // Search filters only the list.
   const transform = await map
     .locator(".map-viewport")
     .getAttribute("transform");
@@ -189,11 +199,14 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
     .selectOption("spb");
   await expect(
     page
-      .getByRole("group", { name: "Карта районов", exact: true })
+      .getByRole("group", { name: "Карта территорий", exact: true })
       .locator("path.district"),
   ).toHaveCount(18);
   await page
-    .getByRole("combobox", { name: "Район или проверочная точка", exact: true })
+    .getByRole("combobox", {
+      name: "Территория или проверочная точка",
+      exact: true,
+    })
     .selectOption("osm-1114193");
   await expect.poll(() => requests).toBeGreaterThanOrEqual(3);
   await expect(page.locator(".map-reading")).toContainText(
@@ -201,6 +214,13 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
   );
   await expect(page.locator(".map-reading")).not.toContainText("ожидаем");
   expect(requests).toBeLessThanOrEqual(4);
+  await expect(
+    page.getByText("Административные районы Санкт-Петербурга", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Час прогноза", { exact: true })).toHaveValue(
+    "0",
+  );
+  await map.screenshot({ path: info.outputPath("spb-18-overview.png") });
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
@@ -245,7 +265,7 @@ test("point layers visualize selected-hour wind temperature and rain at 360px wi
   });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  const map = page.getByRole("region", { name: "Районы и точка прогноза" }),
+  const map = page.getByRole("region", { name: "Территории и точка прогноза" }),
     glyph = map.locator(".weather-point");
   await expect(glyph).toBeVisible();
   await expect(glyph.locator(".marker-value")).toHaveText("-5 °C");
@@ -417,4 +437,97 @@ test("initial location debounce must not reset a keyboard-selected forecast hour
   await expect(slider).toHaveValue("1");
   await page.clock.fastForward(301);
   await expect(slider).toHaveValue("1");
+});
+
+test("migrates persisted Moscow district before request without copying old-version IndexedDB forecasts", async ({
+  page,
+}) => {
+  let offline = true;
+  const ids: string[] = [];
+  await page.addInitScript(async (oldBundle) => {
+    if (localStorage.getItem("geo-migration-fixture")) return;
+    localStorage.setItem("geo-migration-fixture", "1");
+    localStorage.setItem("meteoradar.location", "osm-226927");
+    await new Promise<void>((resolve, reject) => {
+      const r = indexedDB.open("meteoradar", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("forecast");
+      r.onerror = () => reject(r.error);
+      r.onsuccess = () => {
+        const db = r.result;
+        const tx = db.transaction("forecast", "readwrite");
+        for (const id of ["osm-226927", "osm-226149"])
+          tx.objectStore("forecast").put(
+            {
+              ...oldBundle,
+              location: { id, geographyVersion: "osm-8b5af655cdbc8f99" },
+            },
+            "osm-8b5af655cdbc8f99:" + id,
+          );
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+      };
+    });
+  }, bundle);
+  await page.route("**/api/v1/forecast?*", async (route) => {
+    const id = new URL(route.request().url()).searchParams.get("locationId")!;
+    ids.push(id);
+    if (offline) await route.abort();
+    else
+      await route.fulfill({
+        json: { ...bundle, location: LOCATIONS.find((l) => l.id === id) },
+      });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toBeVisible();
+  expect(ids).toEqual(["osm-226149"]);
+  await expect(
+    page.getByRole("combobox", {
+      name: "Территория или проверочная точка",
+      exact: true,
+    }),
+  ).toHaveValue("osm-226149");
+  await expect(
+    page.getByRole("heading", { name: "Текущая модельная оценка" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("meteoradar.location")),
+  ).toBe("osm-226149");
+  offline = false;
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Текущая модельная оценка" }),
+  ).toBeVisible();
+  offline = true;
+  await page.reload();
+  await expect(
+    page.getByRole("status").filter({ hasText: /Устаревший прогноз/ }),
+  ).toBeVisible();
+  expect(ids).toEqual(["osm-226149", "osm-226149", "osm-226149"]);
+  const keys = await page.evaluate(
+    () =>
+      new Promise<IDBValidKey[]>((resolve, reject) => {
+        const r = indexedDB.open("meteoradar", 1);
+        r.onerror = () => reject(r.error);
+        r.onsuccess = () => {
+          const db = r.result,
+            tx = db.transaction("forecast", "readonly"),
+            q = tx.objectStore("forecast").getAllKeys();
+          tx.oncomplete = () => {
+            db.close();
+            resolve(q.result);
+          };
+        };
+      }),
+  );
+  expect(
+    keys.filter((k) => String(k).startsWith("osm-8b5af655cdbc8f99:")),
+  ).toHaveLength(2);
+  expect(
+    keys.filter((k) => !String(k).startsWith("osm-8b5af655cdbc8f99:")),
+  ).toEqual([
+    LOCATIONS.find((l) => l.id === "osm-226149")!.geographyVersion +
+      ":osm-226149",
+  ]);
 });

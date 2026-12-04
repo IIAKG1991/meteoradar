@@ -18,12 +18,12 @@ export function mapUnit(metric: Metric) {
 export function districtCount(n: number) {
   const m = n % 100;
   return m >= 11 && m <= 14
-    ? "районов"
+    ? "территорий"
     : n % 10 === 1
-      ? "район"
+      ? "территория"
       : n % 10 >= 2 && n % 10 <= 4
-        ? "района"
-        : "районов";
+        ? "территории"
+        : "территорий";
 }
 export function WeatherPoint({
   metric,
