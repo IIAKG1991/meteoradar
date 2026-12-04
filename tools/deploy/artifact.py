@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
 
@@ -48,8 +49,19 @@ def inventory(root):
     return files
 
 
-def seal(root):
-    manifest = {"application_sha": SHA, "files": inventory(root)}
+def checkout_sha(application):
+    sha = subprocess.check_output(["git", "-C", str(application), "rev-parse", "HEAD"],
+                                  text=True, stderr=subprocess.DEVNULL).strip()
+    if sha != SHA:
+        raise ValueError("APPLICATION_SHA_MISMATCH")
+    return sha
+
+
+def seal(root, application_sha, node_version):
+    if application_sha != SHA or not re.fullmatch(r"v24\.\d+\.\d+", node_version):
+        raise ValueError("BUILD_PROVENANCE")
+    manifest = {"application_sha": application_sha, "node_version": node_version,
+                "files": inventory(root)}
     data = (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode()
     (root / "manifest.json").write_bytes(data)
     return digest(data)
@@ -61,7 +73,11 @@ def verify(root, expected):
     manifest = root / "manifest.json"
     if manifest.is_symlink() or digest(manifest.read_bytes()) != expected:
         raise ValueError("MANIFEST_MISMATCH")
-    if json.loads(manifest.read_text()) != {"application_sha": SHA, "files": inventory(root)}:
+    data = json.loads(manifest.read_text())
+    if (not isinstance(data, dict) or not isinstance(data.get("node_version"), str)
+            or not re.fullmatch(r"v24\.\d+\.\d+", data["node_version"])
+            or data != {"application_sha": SHA, "node_version": data["node_version"],
+                        "files": inventory(root)}):
         raise ValueError("ARTIFACT_MISMATCH")
 
 
@@ -70,15 +86,19 @@ def main():
     parser.add_argument("mode", choices=["build-config", "release-config", "seal", "verify"])
     parser.add_argument("path", type=Path)
     parser.add_argument("--digest", default="")
+    parser.add_argument("--application", type=Path)
+    parser.add_argument("--node-version", default="")
     args = parser.parse_args()
     try:
         if args.mode.endswith("config"):
             args.path.write_text(json.dumps(release_config(args.mode == "build-config"), indent=2) + "\n")
         elif args.mode == "seal":
-            print(seal(args.path))
+            if args.application is None:
+                raise ValueError("APPLICATION_CHECKOUT_REQUIRED")
+            print(seal(args.path, checkout_sha(args.application), args.node_version))
         else:
             verify(args.path, args.digest)
-    except (ValueError, OSError):
+    except (ValueError, OSError, subprocess.SubprocessError):
         print("BLOCKED: artifact integrity/config verification failed")
         return 2
     return 0

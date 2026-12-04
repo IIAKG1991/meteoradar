@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 
@@ -20,10 +21,17 @@ def target(account):
     return "/accounts/" + account + "/workers/scripts/meteoradar/subdomain"
 
 
-def verify_public(api, account, enabled):
+def public_status(api, account):
     result = api("GET", target(account))
-    if (not isinstance(result, dict) or result.get("enabled") is not enabled
-            or result.get("previews_enabled") is not False):
+    if (not isinstance(result, dict) or type(result.get("enabled")) is not bool
+            or type(result.get("previews_enabled")) is not bool):
+        raise ValueError("PUBLIC_SWITCHES_UNVERIFIED")
+    return {key: result[key] for key in ("enabled", "previews_enabled")}
+
+
+def verify_public(api, account, enabled):
+    result = public_status(api, account)
+    if result["enabled"] is not enabled or result["previews_enabled"] is not False:
         raise ValueError("PUBLIC_SWITCHES_UNVERIFIED")
     # This endpoint proves workers.dev/preview switches, NOT zone routes/custom domains.
 
@@ -53,10 +61,12 @@ def consume(root, expected_digest, node, wrangler, account, token):
     # No inherited NODE_OPTIONS, npm hooks, product cwd, PATH lookup or downloads.
     env = {"CLOUDFLARE_API_TOKEN": token, "CLOUDFLARE_ACCOUNT_ID": account,
            "WRANGLER_SEND_METRICS": "false", "CI": "true"}
-    subprocess.run([str(node), str(cli), "deploy", "--config",
-                    str(root / "wrangler.json"), "--no-bundle"],
-                   cwd=root, env=env, check=True, timeout=180,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with tempfile.TemporaryDirectory(prefix="meteoradar-home-") as home:
+        env.update(HOME=home, XDG_CONFIG_HOME=home, XDG_CACHE_HOME=home)
+        subprocess.run([str(node), str(cli), "deploy", "--config",
+                        str(root / "wrangler.json"), "--no-bundle"],
+                       cwd=root, env=env, check=True, timeout=180,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def deploy():
@@ -87,7 +97,7 @@ def api_request(method, path, body, token):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["manual-off", "deploy"])
+    parser.add_argument("mode", choices=["manual-off", "status", "deploy"])
     args = parser.parse_args()
     try:
         if args.mode == "deploy":
@@ -104,7 +114,11 @@ def main():
         token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
         if not token or any(c in token for c in "\r\n"):
             raise ValueError("TOKEN")
-        manual_off(lambda method, path, body=None: api_request(method, path, body, token), account)
+        api = lambda method, path, body=None: api_request(method, path, body, token)
+        if args.mode == "status":
+            print(json.dumps(public_status(api, account), sort_keys=True))
+            return 0
+        manual_off(api, account)
         print("PASS: meteoradar workers.dev and previews disabled; no DO data operation.")
         return 0
     except (ValueError, OSError, subprocess.SubprocessError):

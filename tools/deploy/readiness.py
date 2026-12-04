@@ -9,13 +9,79 @@ import urllib.request
 
 DATASETS = ("workersInvocationsAdaptive", "durableObjectsInvocationsAdaptiveGroups",
             "durableObjectsPeriodicGroups", "durableObjectsStorageGroups")
+# Bounded expansion, not a promise of arbitrary GraphQL nesting. Check every returned ref.
+TYPE_REF = "kind name"
+for _ in range(8):
+    TYPE_REF = "kind name ofType { " + TYPE_REF + " }"
 INTROSPECTION = """query {
   __schema { queryType { name } types { name kind
-    fields { name args { name type { kind name ofType { kind name ofType { kind name } } } }
-      type { kind name ofType { kind name ofType { kind name } } } }
-    inputFields { name type { kind name ofType { kind name } } }
+    fields { name args { name defaultValue type { REF } } type { REF } }
+    inputFields { name defaultValue type { REF } }
+    enumValues { name }
   } }
-}"""
+}""".replace("REF", TYPE_REF)
+
+
+def sanitize_schema(schema):
+    truncated = False
+
+    def named(item):
+        name = item["name"]
+        if not isinstance(name, str) or not re.fullmatch(r"[_A-Za-z][_0-9A-Za-z]*", name):
+            raise ValueError()
+        return {"name": name}
+
+    def ref(item):
+        nonlocal truncated
+        kind = item["kind"]
+        if kind in ("LIST", "NON_NULL"):
+            if item.get("name") is not None:
+                raise ValueError()
+            result = {"kind": kind, "name": None}
+            if item.get("ofType") is None:
+                truncated = True
+            else:
+                result["ofType"] = ref(item["ofType"])
+            return result
+        if kind not in ("SCALAR", "OBJECT", "INTERFACE", "UNION", "ENUM", "INPUT_OBJECT"):
+            raise ValueError()
+        return {"kind": kind, **named(item)}
+
+    def field(item, argument=False):
+        result = {**named(item), "type": ref(item["type"])}
+        if argument and "defaultValue" in item:
+            value = item["defaultValue"]
+            if value is not None and (not isinstance(value, str) or len(value) > 4096):
+                raise ValueError()
+            result["defaultValue"] = value
+        if not argument and "args" in item:
+            if not isinstance(item["args"], list):
+                raise ValueError()
+            result["args"] = [field(arg, True) for arg in item["args"]]
+        return result
+
+    result = {"queryType": named(schema["queryType"]), "types": []}
+    if not isinstance(schema["types"], list):
+        raise ValueError()
+    for item in schema["types"]:
+        value = named(item)
+        if "kind" in item:
+            if item["kind"] not in ("SCALAR", "OBJECT", "INTERFACE", "UNION", "ENUM", "INPUT_OBJECT"):
+                raise ValueError()
+            value["kind"] = item["kind"]
+        for key in ("fields", "inputFields", "enumValues"):
+            if key not in item:
+                continue
+            entries = item[key]
+            if entries is not None and not isinstance(entries, list):
+                raise ValueError()
+            value[key] = None if entries is None else [
+                named(entry) if key == "enumValues" else field(entry, key == "inputFields")
+                for entry in entries]
+        result["types"].append(value)
+    if len({t["name"] for t in result["types"]}) != len(result["types"]):
+        raise ValueError()
+    return result, truncated
 
 
 def typename(item):
@@ -31,8 +97,15 @@ def inspect_schema(post):
     if status != 200 or not isinstance(body, dict) or body.get("errors"):
         return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_UNAVAILABLE", "http_status": status}
     try:
-        types = {item["name"]: item for item in body["data"]["__schema"]["types"]}
-        current = types[body["data"]["__schema"]["queryType"]["name"]]
+        contract, truncated = sanitize_schema(body["data"]["__schema"])
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED"}
+    report = {"status": "BLOCKED", "contract": contract}
+    if truncated:
+        return dict(report, reason="ANALYTICS_TYPE_REF_TRUNCATED")
+    try:
+        types = {item["name"]: item for item in contract["types"]}
+        current = types[contract["queryType"]["name"]]
         for name in ("viewer", "accounts"):
             field = next(f for f in current["fields"] if f["name"] == name)
             current = types[typename(field["type"])]
@@ -51,9 +124,9 @@ def inspect_schema(post):
                         f["name"] for f in (value.get("fields") or []))
             datasets[name] = aggregates
         return {"status": "PASS", "datasets": datasets,
-                "contract": body["data"]["__schema"]}
+                "contract": contract}
     except (KeyError, TypeError, ValueError, StopIteration):
-        return {"status": "BLOCKED", "reason": "ANALYTICS_DATASETS_UNAVAILABLE"}
+        return dict(report, reason="ANALYTICS_DATASETS_UNAVAILABLE")
 
 
 def ready(post, account):

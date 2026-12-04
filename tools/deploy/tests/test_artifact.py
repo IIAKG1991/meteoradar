@@ -2,6 +2,8 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "artifact.py"
@@ -22,8 +24,26 @@ class ArtifactTests(unittest.TestCase):
         (self.root / "dist/index.html").write_text("<html></html>")
         (self.root / "wrangler.json").write_text(json.dumps(self.module.release_config()))
 
+    def test_seal_requires_actual_approved_sha_and_records_resolved_node(self):
+        for sha, node in [("0" * 40, "v24.1.0"), ("cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "24"),
+                          ("cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v22.1.0")]:
+            with self.subTest(sha=sha, node=node), self.assertRaises(ValueError):
+                self.module.seal(self.root, sha, node)
+        self.assertTrue(hasattr(self.module, "checkout_sha"), "checkout-derived SHA missing")
+        self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        self.assertEqual(manifest["node_version"], "v24.1.0")
+
+    def test_cli_seal_reads_checkout_not_a_claimed_constant(self):
+        result = subprocess.run([sys.executable, "-B", "-I", str(SCRIPT), "seal",
+            str(self.root), "--application", str(SCRIPT.parents[2]), "--node-version", "v24.1.0"],
+            capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("BLOCKED", result.stdout)
+        self.assertFalse((self.root / "manifest.json").exists())
+
     def test_roundtrip_disables_previews_and_preserves_single_sqlite_migration(self):
-        digest = self.module.seal(self.root)
+        digest = self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
         self.module.verify(self.root, digest)
         config = json.loads((self.root / "wrangler.json").read_text())
         self.assertIs(config["preview_urls"], False)
@@ -33,7 +53,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertNotIn("routes", config)
 
     def test_changes_missing_extra_files_and_manifest_changes_fail(self):
-        digest = self.module.seal(self.root)
+        digest = self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
         for path, content in [("bundle/worker.js", "changed"),
                               ("extra", "extra"), ("manifest.json", "{}")]:
             with self.subTest(path=path):
@@ -57,15 +77,15 @@ class ArtifactTests(unittest.TestCase):
             config[key] = value
             (self.root / "wrangler.json").write_text(json.dumps(config))
             with self.assertRaises(ValueError):
-                self.module.seal(self.root)
+                self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
 
     def test_symlinks_are_rejected_even_inside_tree(self):
         (self.root / "dist/alias").symlink_to(self.root / "dist/index.html")
         with self.assertRaises(ValueError):
-            self.module.seal(self.root)
+            self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
 
     def test_untrusted_manifest_digest_rejected(self):
-        self.module.seal(self.root)
+        self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
         for digest in ("", "f" * 64, "../manifest.json"):
             with self.assertRaises(ValueError):
                 self.module.verify(self.root, digest)

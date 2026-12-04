@@ -27,6 +27,17 @@ class ReleaseTests(unittest.TestCase):
             ("POST", path, {"enabled": False, "previews_enabled": False}),
             ("GET", path, None)])
 
+    def test_status_is_get_only_and_exposes_only_boolean_switches(self):
+        self.assertTrue(hasattr(self.m, "public_status"), "GET-only status missing")
+        calls = []
+        def api(method, path, body=None):
+            calls.append((method, path, body))
+            return {"enabled": True, "previews_enabled": False, "extra": "SECRET"}
+        result = self.m.public_status(api, "a" * 32)
+        self.assertEqual(result, {"enabled": True, "previews_enabled": False})
+        self.assertEqual(calls, [("GET", "/accounts/" + "a" * 32
+                                + "/workers/scripts/meteoradar/subdomain", None)])
+
     def test_public_switches_missing_or_wrong_fail_closed(self):
         for result in ({}, {"enabled": True}, {"enabled": True, "previews_enabled": True},
                        {"enabled": 1, "previews_enabled": False}):
@@ -50,7 +61,7 @@ class ReleaseTests(unittest.TestCase):
             (root / "dist/index.html").write_text("ok")
             artifact = self.m.artifact
             (root / "wrangler.json").write_text(json.dumps(artifact.release_config()))
-            digest = artifact.seal(root)
+            digest = artifact.seal(root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
             wrangler = Path(tmp) / "wrangler"
             (wrangler / "bin").mkdir(parents=True)
             (wrangler / "package.json").write_text('{"version":"4.170.0"}')
@@ -66,6 +77,9 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(result["args"], [str(wrangler / "bin/wrangler.js"),
                 "deploy", "--config", str(root / "wrangler.json"), "--no-bundle"])
             self.assertNotIn("NODE_OPTIONS", result["env"])
+            self.assertIn("HOME", result["env"], "consumer must isolate Wrangler HOME")
+            self.assertTrue(Path(result["env"]["HOME"]).is_absolute())
+            self.assertFalse(Path(result["env"]["HOME"]).exists(), "temporary HOME must be cleaned")
             self.assertEqual(result["env"]["CLOUDFLARE_ACCOUNT_ID"], "a" * 32)
             output.unlink()
             (root / "bundle/worker.js").write_text("tampered")
@@ -74,7 +88,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
     def test_cli_deploy_and_untrusted_manual_off_stop_before_network(self):
-        for mode in ("deploy", "manual-off"):
+        for mode in ("deploy", "manual-off", "status"):
             result = subprocess.run(["python3", "-B", "-I", str(SCRIPT), mode],
                 env={"PATH": "/usr/bin:/bin", "CLOUDFLARE_API_TOKEN": "DO_NOT_PRINT"},
                 capture_output=True, text=True, timeout=5)

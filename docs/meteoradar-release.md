@@ -24,6 +24,8 @@ GitHub Actions остаётся с согласованным hard stop $0; exha
   network namespace → immutable GitHub artifact с собственным SHA256 manifest.
   CF credentials отсутствуют во всём job. Никаких product suites.
 - `deploy`: по-прежнему BLOCKED до реализации проверенных account gates.
+- `status`: GET-only чтение meteoradar workers.dev/previews, строгие boolean
+  поля, без write-запросов и без произвольных remote messages.
 - `manual-off`: отдельный ручной режим, проверяющий main/workflow/service HEAD,
   выключающий только meteoradar workers.dev и previews с read-back. Нет
   DELETE, удаления/reset DO или доступа к personalfinance. При неоднозначном
@@ -44,7 +46,10 @@ CLI 4.170.0**. Network namespace — жёсткий запрет сети при
 поддержки runner завершит build ошибкой, fallback без изоляции отсутствует.
 Обязательный output bundle/worker.js проверяется, а не угадывается при публикации.
 
-Manifest включает approved SHA и SHA256 каждого файла. verify требует
+Manifest включает проверенный `git rev-parse HEAD` application checkout,
+сравнённый с approved allowlist, фактически resolved `node --version` (v24.x.y)
+и SHA256 каждого файла. Версии Node/Actions не изменены; запись resolved версии
+не превращает rolling Node 24/runner в immutable environment. verify требует
 внешний expected SHA256 самого manifest (будущий job output, не файл из того
 же artifact), точный inventory, точную release config и отсутствие symlinks/
 special files. Изменённые, отсутствующие и дополнительные файлы блокируются.
@@ -53,6 +58,9 @@ Artifact upload v4 immutable, overwrite=false, retention 1 day.
 точного inventory/config и pinned preinstalled Wrangler, запуск absolute local Node
 с `deploy --config ... --no-bundle`. Минимальное окружение без NODE_OPTIONS,
 без npm/download/lifecycle, с подавлением потенциально чувствительного CLI output.
+HOME/XDG_CONFIG_HOME/XDG_CACHE_HOME направлены в отдельный временный каталог,
+удаляемый после subprocess (включая failure); пользовательский Wrangler home
+не наследуется.
 Это библиотечный primitive, **не разрешение публикации**: в workflow он пока не
 подключён, публичный deploy entry всегда BLOCKED. Будущая интеграция должна передать
 same-run digest через trusted job output, установить Wrangler до credentials,
@@ -78,10 +86,17 @@ same-run digest через trusted job output, установить Wrangler д�
   https://github.com/cloudflare/cloudflare-docs/pull/24996
   https://github.com/cloudflare/cloudflare-docs/pull/6458
   https://github.com/cloudflare/cloudflare-docs/pull/35486
-- Поэтому ready сейчас **только schema evidence**, всегда BLOCKED. Полный
-  introspection contract (аргументы, type refs, input fields и settings type metadata)
+- Поэтому ready сейчас **только schema evidence**, всегда BLOCKED. Ограниченный
+  introspection contract (аргументы/defaultValue, type refs, input fields,
+  enumValues и settings type metadata)
   сохраняется в readiness.json и immutable artifact даже при BLOCKED exit.
-  Это позволяет после одного разрешённого read-only запуска подготовить конкретные
+  Запрос раскрывает 8 уровней ofType; каждый возвращённый type ref проверяется.
+  Оставшийся LIST/NON_NULL без вложенного типа даёт TYPE_REF_TRUNCATED, не PASS.
+  При недостающем dataset валидный sanitized contract остаётся в BLOCKED report.
+  При malformed структуре contract не публикуется. Сохраняются только выбранные
+  schema fields, не descriptions, remote errors или произвольные response keys.
+  Это не доказательство полного schema/settings/usage coverage. По достаточному
+  результату разрешённого read-only запуска можно подготовить конкретные
   usage/settings queries без угадывания полей. Introspection не доказывает Analytics
   Read или доступность метрик; при отказе разрешения не расширять. Запросы
   usage sum.requests, DO invocations/duration/SQLite rows/storage и account
@@ -106,3 +121,34 @@ same-run digest через trusted job output, установить Wrangler д�
 Только service tests со synthetic fixtures. Они не заменяют независимый QA,
 Actions build, live schema/usage evidence и проверку credentialed path.
 Никаких publish/merge/dispatch/deploy в этой рабочей сессии.
+
+## QA corrections R1–R3 / operational boundaries
+
+Inventory допускает прежнюю unpaginated array форму без `result_info`.
+Если metadata присутствует, поддерживается только complete single-page envelope:
+`page == total_pages == 1`, `count == total_count == len(result)` (строго integer,
+не boolean), уникальные непустые script IDs; optional `per_page >= max(1,count)`.
+Неизвестные metadata keys/cursor forms, null/empty metadata, multiple pages,
+несогласованные counts и malformed values дают UNVERIFIED. Страницы автоматически
+не догружаются; неполный список не доказывает отсутствие meteoradar.
+Формы result/result_info: Cloudflare API Workers Scripts List / pagination
+(официальный OpenAPI источник: https://github.com/cloudflare/api-schemas).
+Это offline regression fix, **не новое live доказательство**. Run 47330151152
+от 2026-12-04 11:59 UTC относится к прежнему коду/ответу; его не повторяли.
+
+Перед разрешённым manual-off и особенно после timeout/неясного результата:
+1. Запустить только `mode=status` в reviewed main workflow для того же account.
+2. Оба switches false — выключение уже достигнуто; POST не повторять.
+3. Ошибка/отсутствующие поля — STOP, не слепой retry и не fallback на DELETE.
+4. Если switches ещё включены, проверить target/account и актуальность разрешения
+   перед отдельным явным manual-off; status сам не инициирует запись.
+
+Account boundary (O2): маршруты жёстко ограничены script meteoradar в account из
+существующей `CLOUDFLARE_ACCOUNT_ID`. Известное accountMatches evidence — только
+датированный run выше. Оно применимо к неизменённому intended account variable;
+формат ID сам по себе не доказывает identity, и status не подтверждает Free/quota.
+В переданном Developer контексте нет буквального expected account ID/fingerprint,
+поэтому новый hardcoded pin не выдуман и security settings не менялись.
+Перед реальным manual-off Main должен сверить variable с уже закреплённым account
+evidence; смена account требует отдельного review, не повторной token verification
+по умолчанию. Новых token/API calls здесь не было.
