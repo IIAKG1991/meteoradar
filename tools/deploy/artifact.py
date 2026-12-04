@@ -5,8 +5,16 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
+REQUIRED_FILES = {"wrangler.json", "bundle/worker.js", "dist/index.html"}
+FAILURE_REASONS = {
+    "ARTIFACT_ROOT", "ARTIFACT_LINK_OR_SPECIAL_FILE", "NESTED_MANIFEST",
+    "ARTIFACT_REQUIRED_FILES", "ARTIFACT_UNEXPECTED_FILE", "ARTIFACT_CONFIG",
+    "APPLICATION_SHA_MISMATCH", "BUILD_PROVENANCE", "MANIFEST_DIGEST",
+    "MANIFEST_MISMATCH", "ARTIFACT_MISMATCH", "APPLICATION_CHECKOUT_REQUIRED",
+}
 
 
 def release_config(build=False):
@@ -40,11 +48,16 @@ def inventory(root):
             files[path.relative_to(root).as_posix()] = digest(path.read_bytes())
         elif path.name == "manifest.json" and path.parent != root:
             raise ValueError("NESTED_MANIFEST")
-    if not {"wrangler.json", "bundle/worker.js", "dist/index.html"} <= files.keys():
-        raise ValueError("ARTIFACT_REQUIRED_FILES")
+    missing = REQUIRED_FILES - files.keys()
+    if missing:
+        raise ValueError("ARTIFACT_REQUIRED_FILES", sorted(missing))
     if any(p != "wrangler.json" and not p.startswith(("bundle/", "dist/")) for p in files):
         raise ValueError("ARTIFACT_UNEXPECTED_FILE")
-    if json.loads((root / "wrangler.json").read_text()) != release_config():
+    try:
+        config = json.loads((root / "wrangler.json").read_text())
+    except (ValueError, UnicodeError):
+        raise ValueError("ARTIFACT_CONFIG") from None
+    if config != release_config():
         raise ValueError("ARTIFACT_CONFIG")
     return files
 
@@ -98,8 +111,18 @@ def main():
             print(seal(args.path, checkout_sha(args.application), args.node_version))
         else:
             verify(args.path, args.digest)
-    except (ValueError, OSError, subprocess.SubprocessError):
-        print("BLOCKED: artifact integrity/config verification failed")
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        if isinstance(error, OSError):
+            reason = "ARTIFACT_IO_ERROR"
+        elif isinstance(error, subprocess.SubprocessError):
+            reason = "APPLICATION_CHECKOUT_ERROR"
+        else:
+            candidate = error.args[0] if error.args else None
+            reason = candidate if isinstance(candidate, str) and candidate in FAILURE_REASONS else "ARTIFACT_VALIDATION_ERROR"
+        if reason == "ARTIFACT_REQUIRED_FILES" and len(error.args) == 2:
+            missing = sorted(p for p in error.args[1] if p in REQUIRED_FILES)
+            reason += " missing=" + ",".join(missing)
+        print("BLOCKED: " + reason, file=sys.stderr)
         return 2
     return 0
 

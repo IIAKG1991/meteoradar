@@ -39,7 +39,8 @@ class ArtifactTests(unittest.TestCase):
             str(self.root), "--application", str(SCRIPT.parents[2]), "--node-version", "v24.1.0"],
             capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 2)
-        self.assertIn("BLOCKED", result.stdout)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("BLOCKED: APPLICATION_SHA_MISMATCH", result.stderr)
         self.assertFalse((self.root / "manifest.json").exists())
 
     def test_roundtrip_disables_previews_and_preserves_single_sqlite_migration(self):
