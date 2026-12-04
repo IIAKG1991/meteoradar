@@ -65,6 +65,22 @@ class PreflightTests(unittest.TestCase):
         self.responses[2][1]["result"] = [{"id": "meteoradar"}]
         self.assertEqual(self.run_fixture()["checks"]["target_name"]["status"], "FAIL")
 
+    def test_complete_one_page_inventory_is_accepted(self):
+        self.responses[2][1].update(result=[{"id": "other"}], result_info={
+            "count": 1, "total_count": 1, "page": 1, "total_pages": 1, "per_page": 100})
+        self.assertEqual(self.run_fixture()["checks"]["target_name"]["status"], "PASS")
+
+    def test_incomplete_inconsistent_and_malformed_pagination_blocks(self):
+        valid = {"count": 0, "total_count": 0, "page": 1, "total_pages": 1}
+        cases = [None, {}, [], {"cursor": "next"}, dict(valid, total_count=1),
+                 dict(valid, total_pages=2), dict(valid, page=2), dict(valid, count=True),
+                 dict(valid, count=-1), dict(valid, per_page=0), dict(valid, count="0"),
+                 dict(valid, cursors={"after": "next"})]
+        for info in cases:
+            with self.subTest(info=info):
+                self.responses[2][1]["result_info"] = info
+                self.assertEqual(self.run_fixture()["checks"]["target_name"]["status"], "UNVERIFIED")
+
     def test_missing_inventory_is_not_empty(self):
         self.responses[2][1]["result"] = {}
         self.assertEqual(self.run_fixture()["checks"]["target_name"]["status"], "UNVERIFIED")
@@ -77,6 +93,8 @@ class PreflightTests(unittest.TestCase):
         valid = dict(sha=SHA, head=SHA, mode="preflight", ref="refs/heads/main",
                      revision="b" * 40, workflow_revision="b" * 40)
         self.assertIsNone(self.module.guard(**valid))
+        self.assertIsNone(self.module.guard(**(valid | {"mode": "ready"})))
+        self.assertIsNone(self.module.guard(**(valid | {"mode": "build"})))
         for field, value in (("sha", SHA.upper()), ("sha", "0" * 40), ("head", "0" * 40),
                              ("mode", "other"), ("ref", "refs/heads/product"),
                              ("workflow_revision", "c" * 40), ("revision", "")):

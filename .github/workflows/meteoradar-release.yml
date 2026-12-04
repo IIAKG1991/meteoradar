@@ -1,11 +1,11 @@
-name: Meteoradar manual preflight
+name: Meteoradar manual release evidence
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Deploy is deliberately disabled pending verified evidence and approval
+        description: Read-only readiness or credential-free sealed build; deploy remains quota-blocked
         type: choice
-        options: [preflight, deploy]
+        options: [preflight, ready, build, deploy, manual-off, status]
         default: preflight
       application_sha:
         description: Exact approved application commit
@@ -37,11 +37,11 @@ jobs:
           [[ "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]]
           [[ "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$REQUESTED_SHA" == "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe" ]]
-          [[ "$MODE" == "preflight" || "$MODE" == "deploy" ]]
+          [[ "$MODE" == "preflight" || "$MODE" == "ready" || "$MODE" == "build" || "$MODE" == "deploy" || "$MODE" == "manual-off" || "$MODE" == "status" ]]
 
   preflight:
     needs: guard
-    if: inputs.mode == 'preflight'
+    if: inputs.mode == 'preflight' || inputs.mode == 'ready'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -61,14 +61,50 @@ jobs:
       - name: Verify checked-out service revision and application HEAD without executing product
         run: |
           test "$(git -C service rev-parse HEAD)" = "$GITHUB_SHA"
-          python -I service/tools/deploy/preflight.py --guard-only --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+          python -I service/tools/deploy/preflight.py --guard-only --mode "${{ inputs.mode }}" --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
       - name: Read-only account preflight (unknown evidence fails closed)
+        if: inputs.mode == 'preflight'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: python -I service/tools/deploy/preflight.py --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
 
-  build:
+      - name: Read-only current analytics schema (does not repeat prior four GETs)
+        if: inputs.mode == 'ready'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python -I service/tools/deploy/readiness.py > readiness.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && inputs.mode == 'ready'
+        with:
+          name: meteoradar-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: readiness.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+
+  manual-off:
+    needs: guard
+    if: inputs.mode == 'manual-off' || inputs.mode == 'status'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - name: Read target switches or explicitly disable them; preserve DO ledger
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python -I service/tools/deploy/release.py "${{ inputs.mode }}"
+
+  deploy-blocked:
     needs: guard
     if: inputs.mode == 'deploy'
     runs-on: ubuntu-24.04
@@ -76,7 +112,85 @@ jobs:
     steps:
       - name: Fail closed before building any application code
         run: |
-          echo 'BLOCKED: DEPLOY_DISABLED. Artifact config, singleton migrations, entitlements and quotas are unverified.'
+          echo 'BLOCKED: current account analytics field/coverage evidence is required before a publication path can be reviewed.'
           exit 2
-  # No publication job or upload command exists. A separately reviewed change is
-  # required to enable secret-free build -> immutable artifact -> publication.
+  # No Cloudflare publication is enabled until account quota coverage is established.
+
+  build:
+    needs: guard
+    if: inputs.mode == 'build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      manifest-sha256: ${{ steps.seal.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - name: Guard both checkouts before executing approved build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C service rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I service/tools/deploy/preflight.py --guard-only --mode build --sha cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe
+          git -C application ls-files -s > "$RUNNER_TEMP/application-index"
+          if grep -q '^120000 ' "$RUNNER_TEMP/application-index"; then
+            echo 'BLOCKED: product contains symlinks'; exit 2
+          fi
+      - name: Install exact approved lock and build without Cloudflare credentials
+        working-directory: application
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eu
+          npm ci --include=dev --ignore-scripts
+          node -e 'if(require("./node_modules/wrangler/package.json").version!=="4.170.0")process.exit(2)'
+          ./node_modules/.bin/wrangler deploy --help > "$RUNNER_TEMP/wrangler-deploy-help"
+          for option in --dry-run --outdir --no-bundle; do
+            grep -q -- "$option" "$RUNNER_TEMP/wrangler-deploy-help"
+          done
+          npm run build
+      - name: Bundle in network namespace using release-only config (no source edits)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          python -I service/tools/deploy/artifact.py build-config application/.meteoradar-release.json
+          cd application
+          sudo unshare --net env CI=true WRANGLER_SEND_METRICS=false \
+            "$(command -v node)" "$PWD/node_modules/wrangler/bin/wrangler.js" deploy \
+            --config .meteoradar-release.json --dry-run --outdir "$GITHUB_WORKSPACE/release/bundle"
+          cd ..
+          cp -R application/dist release/dist
+          python -I service/tools/deploy/artifact.py release-config release/wrangler.json
+      - name: Seal and verify exact artifact inventory
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(python -I service/tools/deploy/artifact.py seal release --application application --node-version "$(node --version)")"
+          python -I service/tools/deploy/artifact.py verify release --digest "$digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Manifest SHA256: $digest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: meteoradar-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false

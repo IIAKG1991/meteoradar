@@ -12,7 +12,7 @@ TARGET = "meteoradar"
 
 
 def guard(sha, head, mode, ref, revision, workflow_revision):
-    if mode not in ("preflight", "deploy"):
+    if mode not in ("preflight", "ready", "build", "deploy"):
         return "INVALID_MODE"
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or sha != EXPECTED_SHA or head != sha:
         return "APPLICATION_SHA_MISMATCH"
@@ -24,6 +24,28 @@ def guard(sha, head, mode, ref, revision, workflow_revision):
 
 def check(status, message, **details):
     return dict(status=status, message=message, **details)
+
+
+def complete_inventory(body):
+    result = body["result"]
+    if (not isinstance(result, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("id"), str)
+            or not item["id"] for item in result)):
+        return False
+    if len({item["id"] for item in result}) != len(result):
+        return False
+    # Workers scripts also has a documented unpaginated array response.
+    if "result_info" not in body:
+        return True
+    info = body["result_info"]
+    required = {"count", "total_count", "page", "total_pages"}
+    if (not isinstance(info, dict) or not required <= info.keys()
+            or not info.keys() <= required | {"per_page"}
+            or any(type(value) is not int for value in info.values())):
+        return False
+    return (info["page"] == info["total_pages"] == 1
+            and info["count"] == info["total_count"] == len(result)
+            and ("per_page" not in info or info["per_page"] >= max(1, len(result))))
 
 
 def assess(get, account):
@@ -71,9 +93,7 @@ def assess(get, account):
                 checks[key] = check("PASS" if matches else "FAIL",
                                     "Intended account matched." if matches else "Account identity mismatch.")
         elif key == "target_name":
-            if (not isinstance(result, list) or any(
-                    not isinstance(item, dict) or not isinstance(item.get("id"), str) for item in result)
-                    or body.get("result_info")):
+            if not complete_inventory(body):
                 checks[key] = check("UNVERIFIED", "Incomplete or malformed Worker inventory.")
             else:
                 collision = any(item["id"] == TARGET for item in result)

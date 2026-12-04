@@ -1,0 +1,130 @@
+"""Bounded release primitives. Deployment entry stays closed until quota gates exist."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import urllib.error
+import urllib.request
+
+spec = importlib.util.spec_from_file_location("artifact", Path(__file__).with_name("artifact.py"))
+artifact = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(artifact)
+
+
+def target(account):
+    if not re.fullmatch(r"[a-f0-9]{32}", account):
+        raise ValueError("ACCOUNT")
+    return "/accounts/" + account + "/workers/scripts/meteoradar/subdomain"
+
+
+def public_status(api, account):
+    result = api("GET", target(account))
+    if (not isinstance(result, dict) or type(result.get("enabled")) is not bool
+            or type(result.get("previews_enabled")) is not bool):
+        raise ValueError("PUBLIC_SWITCHES_UNVERIFIED")
+    return {key: result[key] for key in ("enabled", "previews_enabled")}
+
+
+def verify_public(api, account, enabled):
+    result = public_status(api, account)
+    if result["enabled"] is not enabled or result["previews_enabled"] is not False:
+        raise ValueError("PUBLIC_SWITCHES_UNVERIFIED")
+    # This endpoint proves workers.dev/preview switches, NOT zone routes/custom domains.
+
+
+def manual_off(api, account):
+    api("POST", target(account), {"enabled": False, "previews_enabled": False})
+    verify_public(api, account, False)
+
+
+def consume(root, expected_digest, node, wrangler, account, token):
+    """Internal consumer, not an authorization gate or a public deploy CLI.
+    Caller must supply fresh verified gates and a same-run trusted manifest digest.
+    Node/Wrangler must be installed before the credential-bearing step.
+    """
+    target(account)
+    if not token or any(c in token for c in "\r\n"):
+        raise ValueError("TOKEN")
+    for path in (root, node, wrangler):
+        if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)):
+            raise ValueError("PATH")
+    artifact.verify(root, expected_digest)
+    if json.loads((wrangler / "package.json").read_text()).get("version") != "4.170.0":
+        raise ValueError("WRANGLER_VERSION")
+    cli = wrangler / "bin/wrangler.js"
+    if cli.is_symlink() or cli.parent.is_symlink() or not cli.is_file() or not node.is_file():
+        raise ValueError("TOOL_PATH")
+    # No inherited NODE_OPTIONS, npm hooks, product cwd, PATH lookup or downloads.
+    env = {"CLOUDFLARE_API_TOKEN": token, "CLOUDFLARE_ACCOUNT_ID": account,
+           "WRANGLER_SEND_METRICS": "false", "CI": "true"}
+    with tempfile.TemporaryDirectory(prefix="meteoradar-home-") as home:
+        env.update(HOME=home, XDG_CONFIG_HOME=home, XDG_CACHE_HOME=home)
+        subprocess.run([str(node), str(cli), "deploy", "--config",
+                        str(root / "wrangler.json"), "--no-bundle"],
+                       cwd=root, env=env, check=True, timeout=180,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def deploy():
+    raise ValueError("ACCOUNT_GATES_UNIMPLEMENTED")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def api_request(method, path, body, token):
+    request = urllib.request.Request(
+        "https://api.cloudflare.com/client/v4" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+        method=method)
+    try:
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=30) as response:
+            data = json.loads(response.read(2_000_001))
+            if (response.status != 200 or not isinstance(data, dict)
+                    or data.get("success") is not True or data.get("errors") != []):
+                raise ValueError("API_RESPONSE")
+            return data["result"]
+    except (OSError, KeyError, ValueError):
+        raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=["manual-off", "status", "deploy"])
+    args = parser.parse_args()
+    try:
+        if args.mode == "deploy":
+            deploy()
+        revision = os.environ.get("GITHUB_SHA", "")
+        service = Path(__file__).resolve().parents[2]
+        head = subprocess.check_output(["git", "-C", str(service), "rev-parse", "HEAD"],
+                                       text=True, stderr=subprocess.DEVNULL).strip()
+        if (os.environ.get("GITHUB_REF") != "refs/heads/main"
+                or not re.fullmatch(r"[0-9a-f]{40}", revision)
+                or revision != os.environ.get("GITHUB_WORKFLOW_SHA") or head != revision):
+            raise ValueError("UNTRUSTED_WORKFLOW")
+        account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+        token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
+        if not token or any(c in token for c in "\r\n"):
+            raise ValueError("TOKEN")
+        api = lambda method, path, body=None: api_request(method, path, body, token)
+        if args.mode == "status":
+            print(json.dumps(public_status(api, account), sort_keys=True))
+            return 0
+        manual_off(api, account)
+        print("PASS: meteoradar workers.dev and previews disabled; no DO data operation.")
+        return 0
+    except (ValueError, OSError, subprocess.SubprocessError):
+        print("BLOCKED: release control failed; remote output omitted. Inspect target switches read-only before retry.")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
