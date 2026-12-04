@@ -149,18 +149,34 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def api_post(query, variables, token):
+def api_post(query, variables, token, diagnostics=None):
+    if diagnostics is None:
+        diagnostics = {}
+    diagnostics.clear()
+    diagnostics.update(bytes_read=0, limit_exceeded=False)
+    status = 0
     request = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",
                                      data=json.dumps({"query": query, "variables": variables}).encode(),
                                      headers={"Authorization": "Bearer " + token,
                                               "Content-Type": "application/json"}, method="POST")
     try:
         with urllib.request.build_opener(NoRedirect).open(request, timeout=30) as response:
-            return response.status, json.loads(response.read(2_000_001))
+            status = response.status
+            payload = response.read(2_000_001)
+            diagnostics["bytes_read"] = len(payload)
     except urllib.error.HTTPError as error:
         return error.code, None
     except (ValueError, OSError):
-        return 0, None
+        diagnostics["reason"] = "TRANSPORT_ERROR"
+        return status, None
+    if len(payload) > 2_000_000:
+        diagnostics.update(limit_exceeded=True, reason="RESPONSE_TOO_LARGE")
+        return status, None
+    try:
+        return status, json.loads(payload)
+    except (ValueError, RecursionError):
+        diagnostics["reason"] = "JSON_DECODE_ERROR"
+        return status, None
 
 
 def main():
@@ -171,7 +187,9 @@ def main():
     if not re.fullmatch(r"[a-f0-9]{32}", account) or not token or any(c in token for c in "\r\n"):
         print(json.dumps({"status": "BLOCKED", "reason": "CREDENTIALS_MISSING_OR_MALFORMED"}))
         return 2
-    report = ready(lambda query, variables: api_post(query, variables, token), account)
+    diagnostics = {}
+    report = ready(lambda query, variables: api_post(query, variables, token, diagnostics), account)
+    report["schema"]["fetch"] = diagnostics
     print(json.dumps(report, sort_keys=True))
     return 0 if report["status"] == "PASS" else 2
 
