@@ -175,3 +175,32 @@ bytes_read 313. Это размер **последнего ответа**, не 
 Пересборка/перенос artifact не выполнялись. Targeted offline regressions покрывают
 root/type violations, partial preservation, SECRET redaction и last-response
 bytes. Независимые QA/CI и live диагностика — следующие gates Main; не deploy PASS.
+
+## Superseding test-release admission — 2026-12-08
+
+The historical blocked/same-run/full-metrics requirements above are superseded
+for this explicitly approved test release only. Operator Dashboard: Workers Free,
+Workers today 0/100000, “No Durable Objects found”, iiakg.workers.dev, meteoradar
+absent, personal-finance without active routes. Exact DO metrics remain UNKNOWN;
+no numeric DO zero or telemetry is inferred. User accepts this simplified admission.
+Do not run further GraphQL diagnostics. No product rebuild or product tests.
+
+Only manual trusted-main `deploy` consumes run 48057359819 / artifact 16166490851,
+successful service SHA 122f5a0c7da0246847a120bf2689168567513c9c, product
+cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe, Node v24.22.3, manifest
+bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726.
+Artifact expiry is a hard stop, not permission to rebuild. Minimal actions:read
+is job-local for original-run metadata and pinned cross-run download.
+Wrangler 4.170.0 is installed using the approved product dependency lock with
+lifecycle scripts disabled, before the CF-secret step. No product code executes.
+
+The existing account variable is constrained by iiakg workers.dev identity.
+Target settings are rechecked directly before consumption: only explicit
+missing-script 404/10007 permits first creation; unknown/existing targets block.
+Exact sealed config has no routes/domains; no accountwide zone proof is claimed.
+Readback requires iiakg plus workers.dev enabled and previews disabled. Failure
+after mutation may mean the Worker exists: use status and, if authorized,
+manual-off; do not retry deploy blindly. Manual-off preserves DO state.
+
+This change does not dispatch, merge or deploy. New-SHA CI and independent QA
+remain Main's gates, followed by browser acceptance. Only service tests run here.
