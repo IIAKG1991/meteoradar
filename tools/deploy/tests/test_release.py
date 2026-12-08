@@ -97,14 +97,14 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("BLOCKED", result.stdout)
             self.assertNotIn("DO_NOT_PRINT", result.stdout + result.stderr)
 
-    def test_workflow_guard_allows_new_build_but_blocks_old_sha_and_deploy(self):
+    def test_workflow_guard_allows_pinned_update_and_build_but_blocks_old_sha(self):
         workflow = (SCRIPT.parents[2] / ".github/workflows/meteoradar-release.yml").read_text()
         guard = workflow.split("        run: |\n", 1)[1].split("\n\n", 1)[0]
         guard = "\n".join(line[10:] for line in guard.splitlines())
         for sha, mode, allowed in (
                 ("0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "build", True),
                 ("cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "build", False),
-                ("0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "deploy", False)):
+                ("0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "deploy", True)):
             with self.subTest(sha=sha, mode=mode):
                 result = subprocess.run(["bash", "-c", guard], capture_output=True,
                     env={"PATH": "/usr/bin:/bin", "REQUESTED_SHA": sha, "MODE": mode,
@@ -132,16 +132,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_old_source_cannot_authorize_new_release(self):
         run, asset = self.source()
-        with self.assertRaisesRegex(ValueError, "FINAL_ARTIFACT_UNPINNED"):
+        with self.assertRaisesRegex(ValueError, "SOURCE_PROVENANCE"):
             self.m.verify_source(run, asset)
-
-    def test_unpinned_deploy_stops_before_artifact_network_or_consumer(self):
-        with patch.object(self.m.artifact, "verify") as verify, patch.object(self.m, "consume") as consume:
-            with self.assertRaisesRegex(ValueError, "FINAL_ARTIFACT_UNPINNED"):
-                self.m.deploy_artifact(lambda *a, **k: self.fail("network before pin"),
-                    Path("/release"), Path("/node"), Path("/wrangler"), "a"*32, "fake")
-            verify.assert_not_called()
-            consume.assert_not_called()
 
     def test_only_explicit_missing_script_404_allows_creation(self):
         path = "/accounts/"+"a"*32+"/workers/scripts/meteoradar/settings"

@@ -1,85 +1,103 @@
-# Current release phase — 2026-12-08 (supersedes historical admission below)
+# Current release phase — final-pin UPDATE, 2026-12-08
 
-**Build admission READY for review; deployment BLOCKED, not first-create.**
-The operator authorized the modernized product, a new build, and an update of the
-existing meteoradar Worker on Workers Free ($0). Main owns independent QA, CI,
-squash merge, dispatch and live release. This change performs none of those actions.
-No infrastructure, security, tokens, budget, personal-finance, routes, DO migration
-or ledger changes. No further GraphQL investigation or product-suite reruns.
+**Pinned UPDATE implemented; independent service QA/CI and Main release gates remain.**
+This section supersedes all historical create-only, unpinned, same-run, metrics
+and deployment/version-ID requirements below. Existing operator authorization:
+modernization and update of **meteoradar.iiakg.workers.dev**, Workers Free **$0**.
+Main owns independent QA, merge, dispatch, live release and browser acceptance.
+This implementation does not perform those actions or rebuild the artifact.
 
-## Exact product and inherited evidence
+## Exact artifact (already built; do not rebuild)
 
-Build only `0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51` (merged product).
-Local checkout verified that exact HEAD and tree
-`fdf93bebd8459e2aca6836f66de926623f888f26`.
-Main reports this tree equals reviewed head
-`6c9ac42ea62605bbbf9ee45edfe6a6d619a55086`; CI `48078585363` succeeded
-on the reviewed head, source QA PASS, prior behavioral QA applicability accepted
-by Main. Those are inherited evidence, not new independent checks here.
+- Build run **48082029844**, attempt **1**, completed **success**,
+  workflow_dispatch on main, `.github/workflows/meteoradar-release.yml`,
+  repository `IIAKG1991/meteoradar`.
+- Build service SHA: `fe30569923c03a05e500a212b75a8eff9ad0b1d3`.
+- Artifact **16177912470**, `meteoradar-48082029844-1`, 793286 bytes,
+  non-expired when supplied by Main. Non-expiry is checked again on dispatch.
+- External manifest SHA256:
+  `990cfba009e092f789fc519ad8288d62aa36257da2f6b2595a04e5a50bbd839b`.
+- Product SHA: `0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51`;
+  product tree `fdf93bebd8459e2aca6836f66de926623f888f26`.
+  Main reports reviewed/tested `6c9ac42e` tree equality, independent behavior/
+  source QA and exact CI PASS. These are inherited, not repeated here.
+- Manifest Node version **v24.22.3**; deploy tooling Node pinned to **24.22.3**.
+  Sealed manifest, file inventory and release config must all match exactly.
 
-Live previous product is `cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`,
-deploy run `48064830044`, URL https://meteoradar.iiakg.workers.dev.
-Old build `48057359819` / artifact `16166490851` / manifest
-`bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726`
-is NOT this release. Its executable deployment pins are removed.
-Dashboard evidence supplied via Main: Free unchanged, requests 0/100000 and no DO
-before the first deploy, iiakg subdomain; simplified admission authorized.
-Exact current DO usage remains UNKNOWN. Historical absence is not an update gate.
+The deploy job verifies original-run/attempt/repository/main/path/head and exact
+artifact ID/name/size/non-expiry before download, then external manifest digest,
+inventory and config **before** installing tools. It installs Wrangler **4.170.0**
+from the approved product lock with `npm ci --include=dev --ignore-scripts`,
+before the CF-secret step. No product build/test/bundling in deploy; the existing
+consumer uses absolute local Node, `--no-bundle`, minimal environment, isolated
+temporary HOME/XDG directories and suppressed CLI stdout/stderr. Only the deploy
+job has actions:read for pinned cross-run evidence/download; no token/scopes or
+Cloudflare permissions are changed. Expiry is a hard stop, not rebuild authority.
 
-## Two-phase execution
+## Existing ownership and continuity (no historical version-ID requirement)
 
-1. After independent service QA/CI and Main merge, dispatch
-   `meteoradar-release.yml` on **main**, `mode=build`,
-   `application_sha=0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51`.
-   No Cloudflare credentials enter build. Existing locked Wrangler 4.170.0,
-   ignore-scripts installation, isolated dry-run, exact file inventory, manifest
-   hashing, immutable upload and provenance remain unchanged. This workflow does
-   not run product tests. Build completion has NOT been observed yet.
-2. Record successful run ID, attempt, service head SHA, artifact ID, expiry,
-   resolved Node version and external manifest SHA256 from the job summary.
-   New values are **UNKNOWN**; no placeholder or previous artifact can authorize
-   deployment. Artifact retention is one day: arrange review within that window;
-   expiration is a hard stop, not automatic rebuild authorization.
-3. A separately reviewed final-pin change must restore the exact original-run
-   verification (repository, workflow path, event, main branch, successful completed
-   run, service SHA, attempt, artifact ID/name/workflow_run SHA, non-expiry), pinned
-   download and external manifest verification **before** tooling installation.
-   Install Wrangler from this product's approved lock with scripts disabled,
-   check 4.170.0, then and only then enter the CF credential step. Use the retained
-   consumer (`--no-bundle`, isolated HOME, sanitized environment). Never rebuild
-   or install anything while CF credentials are present.
-4. That change must replace first-create with a bounded **existing-owner** gate.
-   Main should recover the deployment/version identity emitted by successful
-   deploy run `48064830044` (existing release receipt/log, not infer from hostname).
-   Compare it with the current deployment using the documented read-only
-   Workers Deployments endpoint
-   `GET /accounts/{account}/workers/scripts/meteoradar/deployments`;
-   accept only the recorded deployment/version at 100%, not unknown or split
-   versions. Verify account `iiakg` with existing subdomain GET and target
-   settings via `GET /accounts/{account}/workers/scripts/meteoradar/settings`,
-   including existing UPSTREAM_BUDGET class/namespace identity and migration tag.
-   Preserve that identity; do not delete/recreate/migrate the ledger.
-   This is a bounded verification plan, NOT an implemented or live-tested gate.
-   **Blocker:** prior deployment/version ID and current settings/namespace
-   evidence were not supplied here. No Cloudflare calls are authorized in this
-   task. If the existing read-only API is unavailable or malformed, stop with
-   that observed error; do not invent token requirements or widen permissions.
-   Same name/subdomain alone never proves ownership. Missing Worker also blocks
-   this update; no implicit first-create fallback. Check ownership immediately
-   before the authorized update; unexpected intervening change blocks.
-5. After update, read back iiakg and target workers.dev=true/previews=false,
-   compare deployed version with the new release receipt, then browser acceptance.
-   Ambiguous mutation: status first, no blind deploy retry. Existing status and
-   manual-off remain usable and preserve DO data; manual-off is not rollback.
+Confirmed public create evidence:
+[run 48064830044 / job 147472061101](https://github.com/IIAKG1991/meteoradar/actions/runs/48064830044/job/147472061101),
+service `febfcc3a0085d1377a70e327a70e70f804128025`,
+PASS at **2026-12-08 12:57:19 UTC**, workers.dev enabled, previews disabled.
+The exact account literal from that job is
+`06d8e4b616c7e228907f47e9e7e723ab`; UPDATE rejects any other account before API calls.
+The old consumer suppressed stdout: historical deployment/version IDs were not
+saved and are **not required**. The settings API need not return migration_tag.
 
-The workflow guard rejects deploy before checkout; no deploy job or credentialed
-upload exists in this phase. Direct release CLI/deploy and verify-source fail
-closed with FINAL_ARTIFACT_UNPINNED. This is intentionally executable build
-admission, **not an UPDATE implementation or deploy-ready claim**.
+Immediately before UPDATE and again after the single consumer invocation:
+1. GET account workers/subdomain must equal **iiakg**.
+2. GET exact meteoradar/settings must contain the sealed compatibility_date,
+   expected empty compatibility_flags, and exactly ASSETS, unchanged
+   UPSTREAM_LIMITS and UPSTREAM_BUDGET bindings. The budget must be a
+   durable_object_namespace / UpstreamBudget with nonempty namespace ID;
+   foreign script/environment/dispatch bindings are rejected.
+3. GET `/accounts/{account}/workers/durable_objects/namespaces?page=1&per_page=100`
+   with bounded pagination (at most ten pages/1000 entries). Require complete,
+   consistent page/count/total metadata and unique IDs. Match the budget namespace
+   to script **meteoradar**, API field **class=UpstreamBudget**, **use_sqlite=true**.
+   Unknown/partial/denied evidence blocks write; no foreign entries are logged.
+   API field and page contract checked against Cloudflare's generated
+   [Namespace model](https://github.com/cloudflare/cloudflare-python/blob/main/src/cloudflare/types/durable_objects/namespace.py)
+   and [namespace list](https://github.com/cloudflare/cloudflare-python/blob/main/src/cloudflare/resources/durable_objects/namespaces/namespaces.py).
+4. GET exact meteoradar/subdomain must show enabled=true, previews_enabled=false.
+5. The namespace ID before/after must be identical. No DO object/ledger reads,
+   DELETE, new resource configuration or migration changes. No create fallback.
 
-Offline verification: RED reproduced obsolete build admission and old-artifact
-acceptance; GREEN `python3 -B -I -m unittest discover -s tools/deploy/tests -v`
-(60 tests). This is author verification, not independent QA or live release proof.
+A missing Worker or actual mismatch blocks; a missing historical version ID does
+not. These are current ownership/continuity checks, not accountwide quota,
+route or custom-domain proofs. Exact current DO usage remains UNKNOWN under the
+operator-approved simplified admission; do not run GraphQL or widen permissions.
+
+## Receipt and uncertain result
+
+The credentialed CLI emits only allowlisted JSON: UTC, release run/attempt,
+service/product/build identity, artifact ID, external digest, verified account/
+target, before/after namespace IDs, consumer result and verified switches/status.
+Raw API bodies, foreign inventory entries, CLI stderr and tokens are never printed.
+An exception during/after the consumer gives **UNCONFIRMED**, exit 2, no automatic
+retry; receipt fields not verified remain null/UNKNOWN. Use existing read-only
+`mode=status` first and inspect the interrupted run. Status reports switches only:
+it is not proof of artifact installation and does not authorize another deploy.
+An authorized `manual-off` disables workers.dev/previews without deleting DO data;
+it is not rollback. No automatic retry or rollback is implemented.
+
+## Offline evidence and remaining gates
+
+Targeted author verification: release consumer/workflow guard regressions and new
+UPDATE regressions (provenance mismatches, ownership, namespace continuity,
+bounded pagination, denied/partial evidence, uncertainty receipt and redaction).
+Observed RED: FINAL_ARTIFACT_UNPINNED and blocked deploy; missing UPDATE behavior.
+GREEN: 12 UPDATE tests + 12 affected release tests, all PASS; workflow shell
+blocks pass bash -n. These are author tests, not independent QA. Product suites and unrelated
+previously passing service suites were not rerun per operator no-repeat instruction.
+No live CF calls, dispatch, new build, merge or deployment occurred here.
+
+Remaining: independent Main review/QA and exact-new-SHA service CI, merge, check
+artifact remains available, authorized main `mode=deploy` with approved product
+SHA, live ownership checks and readback, then browser acceptance. No second tracker
+is created; Main's existing tracker is outside this checkout and must receive this
+handoff. The release phase is updated here, not marked live-complete.
 
 ---
 
