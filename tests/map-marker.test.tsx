@@ -119,7 +119,7 @@ it("provides temperature and precipitation scales, wind convention and Russian u
   expect(screen.getByText(/куда/)).toBeInTheDocument();
   expect(mapUnit("wind_speed_10m")).toBe("м/с");
   expect(mapUnit("precipitation")).toBe("мм");
-  expect(mapUnit("pressure_msl")).toBe("гПа");
+  expect(mapUnit("pressure_msl")).toBe("мм рт. ст.");
   expect([1, 2, 5, 11, 21, 22].map(districtCount)).toEqual([
     "территория",
     "территории",

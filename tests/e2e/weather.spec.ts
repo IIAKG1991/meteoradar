@@ -158,17 +158,14 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
   await expect(map.locator("path.district")).toHaveCount(12);
   await map.screenshot({ path: info.outputPath("moscow-12-overview.png") });
   await page
-    .getByLabel("Поиск территории", { exact: true })
-    .fill("Центральный");
-  await page
     .getByRole("combobox", {
-      name: "Территория или проверочная точка",
+      name: "Округ",
       exact: true,
     })
     .selectOption("osm-2162196");
   await expect.poll(() => requests).toBe(2);
   await expect(map.locator(".selected")).toHaveCount(1);
-  await expect(map.locator("path.district")).toHaveCount(12); // Search filters only the list.
+  await expect(map.locator("path.district")).toHaveCount(12);
   const transform = await map
     .locator(".map-viewport")
     .getAttribute("transform");
@@ -204,7 +201,7 @@ test("real OSM districts: keyboard map, local layers/time and one selected-point
   ).toHaveCount(18);
   await page
     .getByRole("combobox", {
-      name: "Территория или проверочная точка",
+      name: "Округ",
       exact: true,
     })
     .selectOption("osm-1114193");
@@ -484,7 +481,7 @@ test("migrates persisted Moscow district before request without copying old-vers
   expect(ids).toEqual(["osm-226149"]);
   await expect(
     page.getByRole("combobox", {
-      name: "Территория или проверочная точка",
+      name: "Округ",
       exact: true,
     }),
   ).toHaveValue("osm-226149");
@@ -530,4 +527,97 @@ test("migrates persisted Moscow district before request without copying old-vers
     LOCATIONS.find((l) => l.id === "osm-226149")!.geographyVersion +
       ":osm-226149",
   ]);
+});
+test("pressure is mmHg on every surface; scalar gaps survive API and IDB without freshening age", async ({
+  page,
+}) => {
+  const d = structuredClone(bundle);
+  d.current!.values.pressure_msl = 1000;
+  d.hourlyModels!.models.forEach((m) =>
+    m.hours.forEach((h) => (h.values.pressure_msl = 1013.25)),
+  );
+  d.hourlyModels!.models[0].hours[18].values.precipitation = -0.03;
+  let offline = false,
+    requests = 0;
+  await page.route("**/api/v1/forecast?*", async (route) => {
+    requests++;
+    if (offline) await route.abort();
+    else await route.fulfill({ json: d });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByText("Часть данных недоступна · пропуски показаны как —", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Давление", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator(".current-grid")).toContainText("750,1");
+  await page
+    .getByRole("combobox", { name: "Показатель", exact: true })
+    .selectOption("pressure_msl");
+  await expect(page.locator(".map-reading")).toContainText("760 мм рт. ст.");
+  await expect(page.locator(".weather-point title")).toContainText(
+    "760 мм рт. ст.",
+  );
+  await expect(page.getByLabel("Легенда слоя карты")).toContainText(
+    "мм рт. ст.",
+  );
+  await expect(
+    page.getByRole("table", { name: "Почасовое сравнение" }),
+  ).toContainText("760");
+  expect(await page.locator(".chart svg text").allTextContents()).toEqual(
+    expect.arrayContaining(["760", "759,2", "760,7"]),
+  );
+  await page.getByRole("button", { name: "7 дней", exact: true }).click();
+  await expect(
+    page.getByRole("table", { name: "Суточное сравнение" }),
+  ).toContainText("мм рт. ст.");
+  await expect(
+    page.getByRole("table", { name: "Суточное сравнение" }),
+  ).toContainText("760");
+  await expect(page.locator("body")).not.toContainText("N=");
+  await expect(page.locator("body")).not.toContainText("гПа");
+  expect(requests).toBe(1);
+  // Corrupt a persisted scalar in a prior fresh envelope; keep provenance and cooldown.
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open("meteoradar", 1);
+        req.onsuccess = () => {
+          const db = req.result,
+            tx = db.transaction("forecast", "readwrite"),
+            store = tx.objectStore("forecast");
+          const all = store.openCursor();
+          all.onsuccess = () => {
+            const cursor = all.result;
+            if (cursor) {
+              const entry = cursor.value;
+              entry.bundle.status = "fresh";
+              entry.bundle.current.values.pressure_msl = "bad";
+              entry.delivery.retryNotBefore = Date.now() + 120000;
+              cursor.update(entry);
+            }
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  offline = true;
+  await page.reload();
+  await expect(
+    page.getByText(/^Устаревший прогноз · возраст 0 мин$/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Обновить", exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator(".current-grid")).toContainText("—");
+  await expect(page.locator(".provenance")).toContainText("02.12");
+  expect(requests).toBe(1);
 });

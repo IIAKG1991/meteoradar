@@ -11,10 +11,8 @@ export const RAIN_SCALE = [
   { label: "от 1 до <5 мм", color: "#4c9bd3" },
   { label: "от 5 мм", color: "#245487" },
 ];
-export function mapUnit(metric: Metric) {
-  const u = METRICS[metric].unit;
-  return u === "m/s" ? "м/с" : u === "mm" ? "мм" : u === "hPa" ? "гПа" : u;
-}
+export { unit as mapUnit } from "./presentation";
+import { unit as mapUnit, formatValue } from "./presentation";
 export function districtCount(n: number) {
   const m = n % 100;
   return m >= 11 && m <= 14
@@ -50,9 +48,7 @@ export function WeatherPoint({
     direction?.median !== null &&
     direction?.median !== undefined;
   const amount = available
-    ? value.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) +
-      " " +
-      mapUnit(metric)
+    ? formatValue(value, metric) + " " + mapUnit(metric)
     : "—";
   const description = pending
     ? "Ожидаем выбранную точку"

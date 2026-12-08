@@ -165,7 +165,7 @@ it("labels calm wind and actual model participants accessibly", async () => {
     screen.getByRole("img", { name: /сравнение моделей/ }),
   ).toHaveAccessibleName(/моделей: 2/);
 });
-it("searches real districts and preserves city selection without fetching all districts", async () => {
+it("selects all real districts and preserves city selection without fetching all districts", async () => {
   const fetcher = vi.fn(async (url: string) => {
     const id = new URL(url, "http://localhost").searchParams.get("locationId");
     return Response.json({
@@ -176,21 +176,16 @@ it("searches real districts and preserves city selection without fetching all di
   vi.stubGlobal("fetch", fetcher);
   mount();
   await screen.findByText("Текущая модельная оценка");
-  fireEvent.change(screen.getByLabelText("Поиск территории"), {
-    target: { value: "Центральный" },
-  });
   const district = (
     await import("../src/districts.json")
   ).default.locations.find(
     (d) => d.name === "Центральный административный округ",
   )!;
-  fireEvent.change(screen.getByLabelText("Территория или проверочная точка"), {
+  fireEvent.change(screen.getByLabelText("Округ"), {
     target: { value: district.id },
   });
   await waitFor(() =>
-    expect(
-      screen.getByLabelText("Территория или проверочная точка"),
-    ).toHaveValue(district.id),
+    expect(screen.getByLabelText("Округ")).toHaveValue(district.id),
   );
   await waitFor(() =>
     expect(
@@ -205,7 +200,7 @@ it("searches real districts and preserves city selection without fetching all di
     screen.getByText(/Границы справочные, по данным OpenStreetMap/),
   ).toBeInTheDocument();
 });
-it("separates reference provenance from district provenance and counts actual search matches", async () => {
+it("separates reference provenance from district provenance with a complete unfiltered catalog", async () => {
   const fetcher = vi.fn(async (url: string) =>
     Response.json({
       ...data,
@@ -224,11 +219,7 @@ it("separates reference provenance from district provenance and counts actual se
     screen.queryByText(/районного каталога пока нет/),
   ).not.toBeInTheDocument();
   expect(screen.getByText(/Проверочная точка города: 55/)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Поиск территории"), {
-    target: { value: "Центральный" },
-  });
-  expect(screen.getByText(/Найдено 1 из 12/)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Территория или проверочная точка"), {
+  fireEvent.change(screen.getByLabelText("Округ"), {
     target: { value: "osm-2162196" },
   });
   await waitFor(() =>
@@ -236,13 +227,7 @@ it("separates reference provenance from district provenance and counts actual se
       screen.getByText(/Внутренняя расчётная точка территории:/),
     ).toBeInTheDocument(),
   );
-  fireEvent.change(screen.getByLabelText("Поиск территории"), {
-    target: { value: "неттакогорайона" },
-  });
-  expect(screen.getByText(/Найдено 0 из 12/)).toBeInTheDocument();
-  expect(screen.getByLabelText("Территория или проверочная точка")).toHaveValue(
-    "osm-2162196",
-  );
+  expect(screen.getByLabelText("Округ")).toHaveValue("osm-2162196");
 });
 it("announces partial and cooldown in separate polite status regions, not alerts", async () => {
   vi.stubGlobal(
@@ -313,4 +298,28 @@ it("remains usable when persisted settings cannot be read or written", async () 
   mount();
   await screen.findByText("Текущая модельная оценка");
   expect(observed).toEqual(["/api/v1/forecast?locationId=moscow"]);
+});
+it("uses only mmHg across pressure surfaces and a complete Okrug select without search or participant counters", async () => {
+  const d = structuredClone(data);
+  d.current!.values.pressure_msl = 1000;
+  d.hourlyModels!.models.forEach((m) =>
+    m.hours.forEach((h) => (h.values.pressure_msl = 1013.25)),
+  );
+  vi.stubGlobal("fetch", async () => Response.json(d));
+  mount();
+  await screen.findByText("Текущая модельная оценка");
+  expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("combobox", { name: "Округ" }).querySelectorAll("option"),
+  ).toHaveLength(13);
+  expect(screen.getByText("750,1")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Показатель"), {
+    target: { value: "pressure_msl" },
+  });
+  expect(
+    screen.queryByRole("columnheader", { name: "N" }),
+  ).not.toBeInTheDocument();
+  expect(document.body.textContent).not.toMatch(/N=|гПа|hPa/);
+  expect(screen.getAllByText(/мм рт. ст./).length).toBeGreaterThan(2);
+  expect(screen.getAllByText(/760/).length).toBeGreaterThan(1);
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { resolveLocation } from "./location";
 import { DistrictMap } from "./DistrictMap";
-import { districtCount } from "./MapWeather";
+import { number, convert, unit } from "./presentation";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchForecast, setting, saveSetting } from "./client";
 import {
@@ -17,7 +17,6 @@ import {
   hourlySummary,
   dailySummary,
   dailyModel,
-  pressure,
   type Metric,
   type Model,
   type Summary,
@@ -32,37 +31,9 @@ const dateTime = (time: string) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(time));
-const number = (n: number | null) =>
-  n === null
-    ? "—"
-    : new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 }).format(n);
-const unit = (metric: Metric, mm: boolean) =>
-  metric === "pressure_msl"
-    ? mm
-      ? "мм рт. ст."
-      : "гПа"
-    : METRICS[metric].unit === "m/s"
-      ? "м/с"
-      : METRICS[metric].unit === "mm"
-        ? "мм"
-        : METRICS[metric].unit;
-const convert = (v: number | null, metric: Metric, mm: boolean) =>
-  metric === "pressure_msl" ? pressure(v, mm ? "mmHg" : "hPa") : v;
-function Spread({
-  value,
-  metric,
-  mm,
-}: {
-  value: Summary;
-  metric: Metric;
-  mm: boolean;
-}) {
+function Spread({ value, metric }: { value: Summary; metric: Metric }) {
   return (
     <span className="spread">
-      N={value.n}
-      {value.vectorN !== undefined
-        ? ` · векторов: ${value.vectorN}`
-        : ""} ·{" "}
       {value.windState === "calm"
         ? "Штиль: направление не определено"
         : value.windState === "cancelled"
@@ -75,7 +46,7 @@ function Spread({
                 ? value.median === null
                   ? "направление неопределённо"
                   : "круговое среднее"
-                : `${number(convert(value.min, metric, mm))}…${number(convert(value.max, metric, mm))} ${unit(metric, mm)}`}
+                : `${number(convert(value.min, metric))}…${number(convert(value.max, metric))} ${unit(metric)}`}
     </span>
   );
 }
@@ -85,14 +56,12 @@ function Chart({
   metric,
   selected,
   onSelect,
-  mm,
 }: {
   models: Model[];
   times: string[];
   metric: Metric;
   selected: number;
   onSelect: (i: number) => void;
-  mm: boolean;
 }) {
   const raw = models
     .flatMap((m) =>
@@ -101,8 +70,14 @@ function Chart({
       ),
     )
     .filter((v): v is number => v !== null);
-  const lo = Math.min(0, ...raw),
-    hi = Math.max(1, ...raw),
+  const lo =
+      metric === "pressure_msl" && raw.length
+        ? Math.min(...raw) - 1
+        : Math.min(0, ...raw),
+    hi =
+      metric === "pressure_msl" && raw.length
+        ? Math.max(...raw) + 1
+        : Math.max(1, ...raw),
     x = (i: number) => 40 + (i * 660) / Math.max(1, times.length - 1),
     y = (v: number) => 155 - ((v - lo) / (hi - lo)) * 120;
   return (
@@ -122,7 +97,7 @@ function Chart({
               className="gridline"
             />
             <text x="3" y={39 + i * 60}>
-              {number(convert(hi - ((hi - lo) * i) / 2, metric, mm))}
+              {number(convert(hi - ((hi - lo) * i) / 2, metric))}
             </text>
           </g>
         ))}
@@ -248,15 +223,12 @@ function Provenance({ data }: { data: Bundle }) {
         ))}
       </ul>
       <p>
-        Сводка: медиана / min–max / N отдельно для каждого скаляра, один голос
-        на семейство. Семейства не считаются статистически независимыми. Разброс
-        — не доверительный интервал. N=1: сравнение недоступно. Направление:
-        равновесное круговое среднее, без линейных min–max; штиль &lt;0,2 м/с и
-        компенсация (R&lt;0,1) не дают уверенного направления. N направления —
-        число семейств с парой скорость/направление, включая штиль; число
-        векторов исключает штиль. Для суток N учитывает только полные 24 пары;
-        векторы — семейства с определённым суточным направлением и средней
-        скоростью не ниже 0,2 м/с.
+        Сводка: медиана и диапазон моделей отдельно для каждого показателя, один
+        голос на семейство. При одном участнике сравнение недоступно. Семейства
+        не считаются статистически независимыми; разброс не является
+        доверительным интервалом. Направление — круговое среднее, без линейного
+        диапазона. Штиль и компенсация не дают уверенного направления. Пропуски
+        не заменяются нулями; суточная сводка учитывает только полные сутки.
       </p>
       <p>
         GEFS: вероятность более 0,1 мм за предыдущий час; не голосование
@@ -293,23 +265,13 @@ export function App({ now = new Date() }: { now?: Date }) {
     saveSetting("location", id);
     return id;
   });
-  const [search, setSearch] = useState("");
   const cityId = LOCATIONS.find((l) => l.id === location)!.cityId;
   const cityDistricts = DISTRICTS.filter((l) => l.cityId === cityId);
-  const matches = cityDistricts.filter((l) =>
-    l.name
-      .toLocaleLowerCase("ru")
-      .includes(search.trim().toLocaleLowerCase("ru")),
-  );
-  const districtOptions = cityDistricts.filter(
-    (l) => l.id === location || matches.includes(l),
-  );
   const [active, setActive] = useState(location),
     [theme, setTheme] = useState(() => setting("theme", "system")),
     [metric, setMetric] = useState<Metric>("temperature_2m"),
     [period, setPeriod] = useState<"hourly" | "daily">("hourly"),
     [selected, setSelected] = useState(0),
-    [mm, setMm] = useState(false),
     [clock, setClock] = useState(Date.now());
   useEffect(() => {
     if (location === active) {
@@ -398,16 +360,15 @@ export function App({ now = new Date() }: { now?: Date }) {
         </header>
         <main id="forecast">
           <section className="intro">
-            <p className="eyebrow">НЕБО В ЦИФРАХ / ПРОВЕРОЧНЫЙ СРЕЗ</p>
+            <p className="eyebrow">МОДЕЛЬНЫЙ ПРОГНОЗ · МОСКВА И ПЕТЕРБУРГ</p>
             <div className="title-row">
-              <h1>Погода без догадок.</h1>
+              <h1>Погода в деталях.</h1>
               <label>
                 Город
                 <select
                   value={cityId}
                   onChange={(e) => {
                     setLocation(e.target.value);
-                    setSearch("");
                   }}
                 >
                   {CITIES.map((l) => (
@@ -431,21 +392,13 @@ export function App({ now = new Date() }: { now?: Date }) {
             </p>
             <div className="controls">
               <label>
-                Поиск территории
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <label>
-                Территория или проверочная точка
+                Округ
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                 >
                   <option value={cityId}>Проверочная точка города</option>
-                  {districtOptions.map((l) => (
+                  {cityDistricts.map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.name}
                     </option>
@@ -453,27 +406,7 @@ export function App({ now = new Date() }: { now?: Date }) {
                 </select>
               </label>
             </div>
-            <p className="muted">
-              Найдено {matches.length} из {cityDistricts.length} ·{" "}
-              {matches.length} {districtCount(matches.length)} по запросу.
-              Выбранная точка сохраняется, даже если не совпадает с поиском.
-            </p>
           </section>
-          <DistrictMap
-            key={cityId}
-            cityId={cityId}
-            locationId={location}
-            onSelect={setLocation}
-            metric={metric}
-            onMetric={setMetric}
-            time={time}
-            value={values?.[metric].median ?? null}
-            n={values?.[metric].n ?? 0}
-            direction={values?.wind_direction_10m ?? null}
-            pending={
-              !time || location !== active || data?.location.id !== location
-            }
-          />
           <div className="status-row">
             <p role="status">
               {query.isFetching
@@ -533,48 +466,68 @@ export function App({ now = new Date() }: { now?: Date }) {
           </p>
           {data && (
             <>
-              <section className="current" aria-labelledby="current-title">
-                <div>
-                  <p className="eyebrow">СЕЙЧАС / {data.location.name} · GFS</p>
-                  <h2 id="current-title">Текущая модельная оценка</h2>
-                  {current ? (
-                    <>
-                      <div className="hero-value">
-                        {number(current.values.temperature_2m)}
-                        <span>°C</span>
+              <div className="overview-grid">
+                <section className="current" aria-labelledby="current-title">
+                  <div>
+                    <p className="eyebrow">
+                      СЕЙЧАС / {data.location.name} · GFS
+                    </p>
+                    <h2 id="current-title">Текущая модельная оценка</h2>
+                    {current ? (
+                      <>
+                        <div className="hero-value">
+                          {number(current.values.temperature_2m)}
+                          <span>°C</span>
+                        </div>
+                        <p>
+                          Ощущается{" "}
+                          {number(current.values.apparent_temperature)} °C
+                        </p>
+                        <p className="muted">
+                          Действует {dateTime(current.time)} МСК · интервал{" "}
+                          {current.intervalSeconds} с
+                        </p>
+                      </>
+                    ) : (
+                      <p>Текущая оценка недоступна</p>
+                    )}
+                  </div>
+                  <dl className="current-grid">
+                    {FIELDS.filter(
+                      (k) =>
+                        k !== "temperature_2m" && k !== "apparent_temperature",
+                    ).map((k) => (
+                      <div key={k}>
+                        <dt>
+                          {k === "precipitation"
+                            ? "Осадки current · не часовая сумма"
+                            : METRICS[k].label}
+                        </dt>
+                        <dd>
+                          {number(convert(current?.values[k] ?? null, k))}{" "}
+                          <small>{unit(k)}</small>
+                        </dd>
                       </div>
-                      <p>
-                        Ощущается {number(current.values.apparent_temperature)}{" "}
-                        °C
-                      </p>
-                      <p className="muted">
-                        Действует {dateTime(current.time)} МСК · интервал{" "}
-                        {current.intervalSeconds} с
-                      </p>
-                    </>
-                  ) : (
-                    <p>Текущая оценка недоступна</p>
-                  )}
-                </div>
-                <dl className="current-grid">
-                  {FIELDS.filter(
-                    (k) =>
-                      k !== "temperature_2m" && k !== "apparent_temperature",
-                  ).map((k) => (
-                    <div key={k}>
-                      <dt>
-                        {k === "precipitation"
-                          ? "Осадки current · не часовая сумма"
-                          : METRICS[k].label}
-                      </dt>
-                      <dd>
-                        {number(convert(current?.values[k] ?? null, k, mm))}{" "}
-                        <small>{unit(k, mm)}</small>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
+                    ))}
+                  </dl>
+                </section>
+                <DistrictMap
+                  key={cityId}
+                  cityId={cityId}
+                  locationId={location}
+                  onSelect={setLocation}
+                  metric={metric}
+                  onMetric={setMetric}
+                  time={time}
+                  value={values?.[metric].median ?? null}
+                  direction={values?.wind_direction_10m ?? null}
+                  pending={
+                    !time ||
+                    location !== active ||
+                    data?.location.id !== location
+                  }
+                />
+              </div>
               <section
                 className="forecast-section"
                 aria-labelledby="comparison-title"
@@ -613,16 +566,6 @@ export function App({ now = new Date() }: { now?: Date }) {
                       ))}
                     </select>
                   </label>
-                  <label>
-                    Давление
-                    <select
-                      value={mm ? "mmHg" : "hPa"}
-                      onChange={(e) => setMm(e.target.value === "mmHg")}
-                    >
-                      <option value="hPa">гПа</option>
-                      <option value="mmHg">мм рт. ст.</option>
-                    </select>
-                  </label>
                 </div>
                 {period === "hourly" ? (
                   <>
@@ -634,20 +577,14 @@ export function App({ now = new Date() }: { now?: Date }) {
                               {dateTime(time)} МСК · {METRICS[metric].label}
                             </p>
                             <strong>
-                              {number(
-                                convert(values[metric].median, metric, mm),
-                              )}{" "}
+                              {number(convert(values[metric].median, metric))}{" "}
                               <small>
                                 {values[metric].median === null
                                   ? ""
-                                  : unit(metric, mm)}
+                                  : unit(metric)}
                               </small>
                             </strong>
-                            <Spread
-                              value={values[metric]}
-                              metric={metric}
-                              mm={mm}
-                            />
+                            <Spread value={values[metric]} metric={metric} />
                           </div>
                           <div>
                             <p>Вероятность GEFS · предыдущий час</p>
@@ -673,7 +610,6 @@ export function App({ now = new Date() }: { now?: Date }) {
                           metric={metric}
                           selected={index}
                           onSelect={setSelected}
-                          mm={mm}
                         />
                         <p className="muted">
                           Медиана и межмодельный разброс, не доверительный
@@ -689,14 +625,13 @@ export function App({ now = new Date() }: { now?: Date }) {
                         >
                           <table aria-label="Почасовое сравнение">
                             <caption>
-                              {METRICS[metric].label}, {unit(metric, mm)} ·
-                              время МСК
+                              {METRICS[metric].label}, {unit(metric)} · время
+                              МСК
                             </caption>
                             <thead>
                               <tr>
                                 <th>Время</th>
                                 <th>Сводка</th>
-                                <th>N</th>
                                 {FAMILIES.map((m) => (
                                   <th key={m.id}>{m.name}</th>
                                 ))}
@@ -718,14 +653,9 @@ export function App({ now = new Date() }: { now?: Date }) {
                                       </button>
                                     </th>
                                     <td>
-                                      {number(convert(s.median, metric, mm))}
-                                      <Spread
-                                        value={s}
-                                        metric={metric}
-                                        mm={mm}
-                                      />
+                                      {number(convert(s.median, metric))}
+                                      <Spread value={s} metric={metric} />
                                     </td>
-                                    <td>{s.n}</td>
                                     {FAMILIES.map((m) => (
                                       <td key={m.id}>
                                         {number(
@@ -735,7 +665,6 @@ export function App({ now = new Date() }: { now?: Date }) {
                                               ?.hours.find((h) => h.time === t)
                                               ?.values[metric] ?? null,
                                             metric,
-                                            mm,
                                           ),
                                         )}
                                       </td>
@@ -776,7 +705,7 @@ export function App({ now = new Date() }: { now?: Date }) {
                     >
                       <table aria-label="Суточное сравнение">
                         <caption>
-                          {METRICS[metric].label}, {unit(metric, mm)} · только
+                          {METRICS[metric].label}, {unit(metric)} · только
                           полные сутки в сводке
                         </caption>
                         <thead>
@@ -800,8 +729,8 @@ export function App({ now = new Date() }: { now?: Date }) {
                                   {day.slice(8)}.{day.slice(5, 7)}
                                 </th>
                                 <td>
-                                  {number(convert(s.median, metric, mm))}
-                                  <Spread value={s} metric={metric} mm={mm} />
+                                  {number(convert(s.median, metric))}
+                                  <Spread value={s} metric={metric} />
                                 </td>
                                 {FAMILIES.map((m) => {
                                   const model = models.find(
@@ -813,7 +742,7 @@ export function App({ now = new Date() }: { now?: Date }) {
                                   return (
                                     <td key={m.id}>
                                       {number(
-                                        convert(v?.value ?? null, metric, mm),
+                                        convert(v?.value ?? null, metric),
                                       )}
                                       <span className="spread">
                                         {v?.count ?? 0}/24
@@ -845,7 +774,7 @@ export function App({ now = new Date() }: { now?: Date }) {
           )}
         </main>
         <footer>
-          <span>Метеорадар · локальный погодный срез</span>
+          <span>Метеорадар · прогноз и сравнение моделей</span>
           <span>Open-Meteo / ECMWF / DWD / NOAA</span>
         </footer>
       </div>

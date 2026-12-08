@@ -212,10 +212,7 @@ const baseSchema = z.object({
   utc_offset_seconds: z.literal(10800),
 });
 const hourlySchema = z.object({
-  hourly: z.record(
-    z.string(),
-    z.array(z.union([z.number(), z.string(), z.null()])),
-  ),
+  hourly: z.record(z.string(), z.array(z.unknown())),
   hourly_units: z.record(z.string(), z.string()),
 });
 function utc(time: unknown): string {
@@ -238,28 +235,32 @@ function times(raw: ReturnType<typeof hourlySchema.parse>) {
       throw Error("Non-hourly timeline");
   return t;
 }
-function scalar(
+export function scalar(
   value: unknown,
   field: Metric | "precipitation_probability",
 ): number | null {
   if (value === null || value === undefined) return null;
-  if (typeof value !== "number" || !Number.isFinite(value))
-    throw Error("Invalid scalar");
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
   if (
     (field === "relative_humidity_2m" ||
       field === "precipitation_probability") &&
     (value < 0 || value > 100)
   )
-    throw Error("Invalid percent");
+    return null;
   if (
     (field === "wind_speed_10m" ||
       field === "wind_gusts_10m" ||
       field === "precipitation") &&
     value < 0
   )
-    throw Error("Negative amount");
-  if (field === "wind_direction_10m" && (value < 0 || value > 360))
-    throw Error("Invalid direction");
+    return null;
+  if (field === "wind_direction_10m" && (value < 0 || value > 360)) return null;
+  if (field === "pressure_msl" && value <= 0) return null;
+  if (
+    (field === "temperature_2m" || field === "apparent_temperature") &&
+    value < -273.15
+  )
+    return null;
   return value;
 }
 function series(
@@ -326,13 +327,15 @@ export function normalizeAux(
         "precipitation_probability",
         t.length,
       );
-    probability = {
-      ...base,
-      source: "GEFS",
-      thresholdMm: 0.1,
-      intervalSeconds: 3600,
-      hours: t.map((time, i) => ({ time, value: p[i] })),
-    };
+    probability = p.some((v) => v !== null)
+      ? {
+          ...base,
+          source: "GEFS",
+          thresholdMm: 0.1,
+          intervalSeconds: 3600,
+          hours: t.map((time, i) => ({ time, value: p[i] })),
+        }
+      : null;
   } catch {
     /* Preserve the independently valid current product. */
   }
@@ -363,13 +366,15 @@ export function normalizeAux(
         return [k, scalar(c.current[k], k)];
       }),
     ) as Values;
-    current = {
-      ...base,
-      source: "GFS",
-      time: utc(c.current.time),
-      intervalSeconds: c.current.interval,
-      values,
-    };
+    current = FIELDS.some((k) => values[k] !== null)
+      ? {
+          ...base,
+          source: "GFS",
+          time: utc(c.current.time),
+          intervalSeconds: c.current.interval,
+          values,
+        }
+      : null;
   } catch {
     /* Preserve the independently valid probability product. */
   }

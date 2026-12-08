@@ -1,3 +1,4 @@
+import { formatValue } from "./presentation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FeatureCollection, Polygon, MultiPolygon } from "geojson";
 import { LOCATIONS, METRICS, type Metric, type Summary } from "./weather";
@@ -14,7 +15,6 @@ export function DistrictMap({
   onMetric,
   time,
   value,
-  n,
   pending,
   direction,
 }: {
@@ -25,7 +25,6 @@ export function DistrictMap({
   onMetric: (m: Metric) => void;
   time: string | undefined;
   value: number | null;
-  n: number;
   pending: boolean;
   direction: Summary | null;
 }) {
@@ -278,10 +277,7 @@ export function DistrictMap({
           ? "ожидаем выбранную точку"
           : value === null
             ? "нет данных"
-            : value.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) +
-              " " +
-              mapUnit(metric)}{" "}
-        · N={pending ? 0 : n}
+            : formatValue(value, metric) + " " + mapUnit(metric)}{" "}
         {!pending &&
           (metric === "wind_speed_10m" || metric === "wind_direction_10m") && (
             <span>

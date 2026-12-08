@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   FIELDS,
+  scalar,
   LOCATIONS,
   GEOGRAPHY_VERSION,
   type Bundle,
@@ -8,8 +9,8 @@ import {
 } from "./weather";
 const valuesSchema = z.object(
   Object.fromEntries(
-    FIELDS.map((k) => [k, z.number().finite().nullable()]),
-  ) as Record<Metric, z.ZodNullable<z.ZodNumber>>,
+    FIELDS.map((k) => [k, z.unknown().transform((v) => scalar(v, k))]),
+  ) as unknown as Record<Metric, z.ZodType<number | null>>,
 );
 const timestamp = z.string().datetime();
 const gridSchema = z.object({
@@ -68,7 +69,9 @@ const bundleSchema = z.object({
         .array(
           z.object({
             time: timestamp,
-            value: z.number().min(0).max(100).nullable(),
+            value: z
+              .unknown()
+              .transform((v) => scalar(v, "precipitation_probability")),
           }),
         )
         .max(192),
@@ -87,8 +90,30 @@ const bundleSchema = z.object({
 function parseBundle(input: unknown, id: string): Bundle {
   const parsed = bundleSchema.parse(input);
   if (parsed.location.id !== id) throw Error("Mismatching location");
+  if (parsed.current && !FIELDS.some((k) => parsed.current!.values[k] !== null))
+    parsed.current = null;
+  if (
+    parsed.probability &&
+    !parsed.probability.hours.some((h) => h.value !== null)
+  )
+    parsed.probability = null;
+  const incomplete =
+    !parsed.hourlyModels ||
+    !parsed.current ||
+    !parsed.probability ||
+    parsed.hourlyModels.models.some((m) =>
+      m.hours.some((h) => FIELDS.some((k) => h.values[k] === null)),
+    ) ||
+    FIELDS.some((k) => parsed.current!.values[k] === null) ||
+    parsed.probability.hours.some((h) => h.value === null);
   return {
     ...parsed,
+    status:
+      parsed.status === "stale"
+        ? "stale"
+        : incomplete
+          ? "partial"
+          : parsed.status,
     location: LOCATIONS.find((l) => l.id === parsed.location.id)!,
   };
 }

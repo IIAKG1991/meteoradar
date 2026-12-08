@@ -413,3 +413,26 @@ it("does not reuse pre-delta Worker cache even for a retained reference point ID
     ))!.json(),
   ).toEqual({ poisonedOldGeography: true });
 });
+it("returns 200 partial for exactly three invalid ECMWF rain cells, preserving both products", async () => {
+  const raw = structuredClone(forecast);
+  for (const i of [1, 2, 3]) raw.hourly.precipitation_ecmwf_ifs025[i] = -0.03;
+  const h = createHandler({
+    now,
+    cache: memoryCache(),
+    quota: async () => ({ allowed: true, retryAfter: 0 }),
+    fetcher: async (u) => Response.json(u.pathname === "/v1/gfs" ? aux : raw),
+  });
+  const response = await h(request());
+  const body = await response.json();
+  expect(response.status).toBe(200);
+  expect(body.status).toBe("partial");
+  expect(body.hourlyModels.models).toHaveLength(3);
+  expect(
+    body.hourlyModels.models[0].hours.filter(
+      (h: { values: { precipitation: number | null } }) =>
+        h.values.precipitation === null,
+    ),
+  ).toHaveLength(3);
+  expect(body.current).not.toBeNull();
+  expect(body.probability).not.toBeNull();
+});

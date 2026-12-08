@@ -1,56 +1,58 @@
 :root {
   font-family:
-    Inter,
     ui-sans-serif,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
   color-scheme: light;
-  --bg: #f4f3ef;
-  --surface: #fffefa;
-  --ink: #172a2c;
-  --muted: #566969;
-  --line: #cbd4cf;
-  --control-border: #71817b;
-  --accent: #176353;
-  --soft: #dfede6;
-  --model0: #185f9c;
-  --model1: #9b4777;
-  --model2: #926000;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --ink: #172033;
+  --muted: #526078;
+  --line: #dce2ed;
+  --control-border: #718099;
+  --accent: #2457c5;
+  --soft: #eaf0fd;
+  --model0: #2457c5;
+  --model1: #8254b6;
+  --model2: #087f80;
   font-synthesis: none;
   font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   background: var(--bg);
   color: var(--ink);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101c20;
-  --surface: #18282c;
-  --ink: #e7f0e9;
-  --muted: #adbfba;
-  --line: #3f5558;
-  --control-border: #829994;
-  --accent: #9ad5b9;
-  --soft: #26463d;
-  --model0: #85bfff;
-  --model1: #eaa3cb;
-  --model2: #efc575;
+  --bg: #101827;
+  --surface: #182438;
+  --ink: #edf2fc;
+  --muted: #b4c2da;
+  --line: #354662;
+  --control-border: #879ab8;
+  --accent: #9dbbff;
+  --soft: #24375a;
+  --model0: #94baff;
+  --model1: #d4adff;
+  --model2: #76d8cd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-    --bg: #101c20;
-    --surface: #18282c;
-    --ink: #e7f0e9;
-    --muted: #adbfba;
-    --line: #3f5558;
-    --control-border: #829994;
-    --accent: #9ad5b9;
-    --soft: #26463d;
-    --model0: #85bfff;
-    --model1: #eaa3cb;
-    --model2: #efc575;
+    --bg: #101827;
+    --surface: #182438;
+    --ink: #edf2fc;
+    --muted: #b4c2da;
+    --line: #354662;
+    --control-border: #879ab8;
+    --accent: #9dbbff;
+    --soft: #24375a;
+    --model0: #94baff;
+    --model1: #d4adff;
+    --model2: #76d8cd;
   }
 }
 * {
@@ -68,7 +70,7 @@ button,
 select {
   min-height: 44px;
   border: 1px solid var(--control-border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   padding: 10px 14px;
@@ -104,7 +106,7 @@ select {
 .shell {
   max-width: 1200px;
   margin: auto;
-  padding: 0 40px;
+  padding: 0 24px;
 }
 header {
   display: flex;
@@ -128,7 +130,7 @@ header {
   font-weight: 400;
 }
 .intro {
-  padding: 42px 0 16px;
+  padding: 32px 0 16px;
 }
 .eyebrow {
   font-size: 0.68rem;
@@ -144,9 +146,9 @@ header {
   gap: 24px;
 }
 h1 {
-  font-size: clamp(2rem, 4vw, 3.8rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   line-height: 1.05;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.035em;
   font-weight: 600;
   margin: 0;
 }
@@ -178,7 +180,7 @@ p {
 .current {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   display: grid;
   grid-template-columns: 1fr 1.25fr;
   gap: 40px;
@@ -699,4 +701,71 @@ footer {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Responsive overview; secondary details remain below the task surface. */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.overview-grid > * {
+  min-width: 0;
+}
+.overview-grid .current {
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 24px;
+}
+.overview-grid .district-map {
+  margin: 0;
+  padding: 24px;
+  background: var(--surface);
+}
+.overview-grid .current-grid {
+  gap: 16px;
+}
+.intro .controls {
+  margin-bottom: 16px;
+}
+.intro .muted {
+  max-width: 80ch;
+}
+.map-legend {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.map-reading {
+  font-size: 0.875rem;
+}
+.legend .model-1 i {
+  height: 0;
+  background: none;
+  border-top: 3px dashed currentColor;
+}
+.legend .model-2 i {
+  height: 0;
+  background: none;
+  border-top: 3px dotted currentColor;
+}
+main,
+.forecast-section,
+.chart {
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .overview-grid .current,
+  .overview-grid .district-map {
+    padding: 16px;
+  }
+  .shell {
+    padding: 0 16px;
+  }
 }
