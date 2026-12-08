@@ -1,6 +1,6 @@
 # Метеорадар — ТЗ v3
 Дата изменения: 2026-12-08. Статус: расширение санитаризации данных и обновление интерфейса утверждены пользователем через Main.
-Согласовано личное некоммерческое использование; создание private-репозитория meteoradar в существующем аккаунте GitHub, первоначальный push, GitHub Actions только в бесплатных лимитах. Целевая площадка — существующая инфраструктура Cloudflare. Дополнительные расходы запрещены. Merge и deploy требуют отдельного разрешения на конкретную проверенную версию. Архитектуру до реализации утверждает Main.
+Согласовано личное некоммерческое использование; создание private-репозитория meteoradar в существующем аккаунте GitHub, первоначальный push, GitHub Actions только в бесплатных лимитах. Целевая площадка — существующая инфраструктура Cloudflare. Дополнительные расходы запрещены. Историческое правило отдельных merge/deploy approvals заменено утверждённым дополнением 2026-12-08 ниже; Developer текущего product этапа не выполняет merge/dispatch/deploy. Архитектуру до реализации утверждает Main.
 
 ## Problem Statement
 Нужно бесплатное русскоязычное веб-приложение погоды для Москвы и Санкт-Петербурга с выбором административного округа Москвы или административного района Санкт-Петербурга, сравнением моделей и прозрачной оценкой расхождений. Нельзя выдавать модельный прогноз за наблюдение, а территориальную навигацию — за повышенное пространственное разрешение.
@@ -50,7 +50,7 @@
 Изменение пользователя 2026-12-04: юридический geometry gate снят. Приблизительные справочные границы OSM/других лицензированных открытых данных допустимы; официальные геометрии и юридическая точность не требуются, юридический поиск прекращён. Требуются полнота каталога, валидные полигоны, визуальное соответствие реальному расположению, отсутствие существенных геоошибок, лицензия и атрибуция.
 Обязательная подпись: «Границы справочные, по данным OpenStreetMap; не предназначены для юридического определения границ». Manifest сохраняет provenance состава/геометрий, редакцию, дату получения/известную дату действия, проверенность и лицензию; неизвестная дата действия не выдумывается.
 Территория — навигация, не обещание локальной точности. Одинаковые модельные значения соседних территорий сохраняются; разрешение и интерполяция раскрываются. Каждая расчётная точка строго внутри геометрии.
-Городские опорные точки moscow/spb сохраняются как неадминистративные, отдельно от 30 территорий. Общая подпись «Территория», Москва — «округ», СПб — «район». Поиск фильтрует список, не карту.
+Городские опорные точки moscow/spb сохраняются как неадминистративные, отдельно от 30 территорий. Административная классификация сохранена: Москва — округ, СПб — район. По утверждённому UI расширению подпись select — «Округ» в обоих городах, список полный, поиска нет.
 Прежний persisted location разрешается до запросов: текущий ID сохраняется; все132 старых московских ID переносятся по сохранённому OSM membership132→12, принятому Main со сверкой12/12 и132/132 с384-РМ для справочной навигации, не юридической гарантии. Неизвестный/повреждённый/неподтверждённый → moscow (fallback, не успешная миграция). Canonical сохраняется идемпотентно; недоступный localStorage не ломает приложение. Старые прогнозы не переносятся; кеш version+id сохраняется.
 Внешние тайлы необязательны; подключение только после проверки бесплатных условий и политики использования.
 
@@ -95,7 +95,7 @@ UTC внутри, Europe/Moscow на экране. Различать valid time
 
 ## Further Notes
 Существует Draft PR #1: https://github.com/IIAKG1991/meteoradar/pull/1. QA/CI PASS published efe8b705854c8795f04a51f8b20d9eb05fcd54e4 относится прежней версии; новая география ещё не принята.
-Main владеет существующим Local Markdown tracker и приёмкой. Независимая QA exact SHA и CI обязательны. SR/realzoom/account/release gates сохраняются. Merge/deploy требуют отдельного разрешения на версию; cloud resources и расходы запрещены.
+Main владеет существующим Local Markdown tracker и приёмкой. Независимая QA exact SHA и CI обязательны. SR/realzoom/account/release gates сохраняются. Актуальные полномочия Main на выпуск — в дополнении 2026-12-08 ниже; Developer не выполняет merge/dispatch/deploy и не создаёт облачные ресурсы. Расходы запрещены.
 Юридические ограничения прежнего evidence (вторичная копия384-РМ/256-РМ, отсутствие первичной публикации/геопривязки СПб486-93) больше не блокируют справочную географию по решению пользователя2026-12-04; юридическая точность не заявляется. Пример realty.yandex.ru — только визуальный ориентир, не источник копирования геометрии. Техническая приёмка новой географии и независимая QA/CI остаются обязательными.
 
 
@@ -105,8 +105,8 @@ Main владеет существующим Local Markdown tracker и приё�
 - Один presentation formatter: mmHg=hPa*100/133.322387415, Intl ru-RU максимум один знак, null→—. Все pressure surfaces только мм рт. ст.; toggle/state mm удалены. Давление на графике масштабируется по данным, не от нуля. Null разрывает график, таблица показывает —, карта — отсутствие данных.
 - Responsive дизайн: #F6F8FC/white/#172033/#526078/#2457C5; blue/purple/teal модели с нецветовым различением. Системный sans16/1.5, tabularnums, сетка отступов4/8/12/16/24/32, радиусы12/16. Header→city/округ→status/update→current/map→forecast/chart/tables→sources. Desktop max1200/колонки, tablet/mobile одна колонка, mobile16; controls≥44px, focusable labelled table overflow.
 - Light/dark/system, keyboard/focus/skiplink/live statuses/атрибуция, 3 модели/24ч/7д/GEFS/8метрик/map/offline/retry сохранены. Два пользователя, Free ＄0.
-- Подтверждённая локальная база 10ccf07fd0d9c747251c065de596fa5bc82abc2c отличается от опубликованной cb440ace… из-за publisher. Service main febfcc3a0085d1377a70e327a70e70f804128025 локально недоступен: fetch/force/rebase не выполняются, служебная интеграция остаётся Main до merge.
-- Этот этап разрешает product changes/проверки/обновление существующего Draft PR1, не поручает Developer merge/dispatch/deploy. Release pins и работающий live не изменять. Независимый QA/CI нового SHA, service integration и release проверки остаются; старые PASS не заменяют новую приёмку.
+- Подтверждённая локальная база 10ccf07fd0d9c747251c065de596fa5bc82abc2c отличается от опубликованной cb440ace… из-за publisher. Service main febfcc3a0085d1377a70e327a70e70f804128025 интегрирован штатным github_publish refresh_base; конфликт этого spec разрешён сохранением product и service scope. Raw fetch/force/rebase не выполнялись.
+- Этот этап разрешает product changes/проверки/обновление существующего Draft PR1, не поручает Developer merge/dispatch/deploy. Release pins и работающий live не изменять. Независимый QA/CI нового SHA и release проверки остаются; старые PASS не заменяют новую приёмку.
 
 ### Evidence текущего расширения (авторская проверка, не independent QA)
 - RED: три отрицательные ячейки осадков вызывали Negative amount; boolean/object разрушали schema продукта; пустой current оставался доступным. GREEN: адресные sanitizer regressions сохраняют модели/время/прочие ячейки; Worker 200 partial и 23/24 aggregate null.
@@ -116,3 +116,41 @@ Main владеет существующим Local Markdown tracker и приё�
 - Axe в 360/768/1440 light/dark: нарушений не обнаружено; overflow страницы отсутствует; control border минимум3,76 light /5,45 dark. Сохранены keyboard/hour debounce, offline, cooldown, миграция, live statuses. Визуально осмотрены docs/evidence/refresh/weather-360-light.png и weather-1440-dark.png.
 - Эти fixtures не live-проверка; настоящие SR/zoom/performance и independent QA/remote CI новой версии не заявляются. Runtime/облако/live и работающий сервис не изменялись. Нефатальные предупреждения npm store-dir, Zod PURE, существующий большой geo chunk/JSON import attribute остаются.
 - Финальный delta: tests/sanitization.test.ts 6/6 PASS (включая stale auxiliary/Retry-After); typecheck/lint/format:check/Worker dry-run/diff-check PASS. Dry-run только локальная упаковка, без upload/deploy.
+
+## Утверждённое дополнение 2026-12-08 — выпуск и текущие gates
+- Репозиторий IIAKG1991/meteoradar — Public (прежние private-положения выше SUPERSEDED).
+- Main автономно выполняет squash merge в main на проверенном текущем SHA после независимого QA/CI; отдельное согласование merge больше не требуется. Testdeploy разрешён только для проверенного продукта/artifact при достаточных gates.
+- Неизменны: $0, Workers Free, 2 пользователя, один meteoradar.<accountsubdomain>.workers.dev, preview_urls=false; ручное отключение без удаления Durable Object. Tokens/security/budget/scopes не расширяются.
+- Продукт exact cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe уже прошёл QA/CI; продуктовые файлы не меняются, прежние product suites повторно не запускаются.
+- Владелец ограниченной коррекции release tooling — Developer; независимый QA — существующий qa-engineer; live evidence, dispatch, merge и deploy — Main.
+- База коррекции: c32204351165267f613dd28d60a0167e960ac890, исходный worktree чистый.
+- Evidence Main: ready run https://github.com/IIAKG1991/meteoradar/actions/runs/48054079635, observed_at 2026-12-08T11:53:32Z: HTTP 200, bytes_read=2000001, limit_exceeded=true, RESPONSE_TOO_LARGE. Это отказ oversized full-schema discovery, не auth.
+- Исправление: queryType + отдельные __type по доказанным ссылкам viewer/accounts и четырём необходимым datasets/settings; не более 64 types, лимит ответа 2 MB сохранён. Sanitized partial contract сохраняется при транспортном отказе/лимите; schema не является usage.
+- Evidence Main: build run https://github.com/IIAKG1991/meteoradar/actions/runs/48054283597, 2026-12-08T11:55:08: seal BLOCKED: NESTED_MANIFEST, exit 2. В exact product Git подтверждён public/geography/manifest.json; стандартный Vite build копирует public в dist, workflow копирует dist в release. Исправление включает вложенные asset manifest в digest inventory; исключение только для корневого release/manifest.json. Geography не удаляется/не меняется.
+- Статус: локальные targeted regressions; не готовность safe deploy. Новый CI sealed artifact/digest и независимый QA ещё требуются.
+- Следующие gates: Main получает live bounded contract/settings evidence, затем подтверждает metric mapping и реальные usage queries (локально live contract отсутствует). Не выдавать schema или synthetic fixtures за usage.
+- Далее: same-run sealed artifact и credential-isolated consumption; account identity сверить с прежним preflight evidence; routes/domain verification только meteoradar; deploy не подключать до достаточных gates. Wrangler 4.170.0 и версии Actions не изменены.
+
+
+### Tracker: malformed schema diagnostics, 2026-12-08
+- База `122f5a0c7da0246847a120bf2689168567513c9c`; PR #5 merged, эта коррекция — новый Draft PR.
+- Service-only: root/type stage, request ordinal, validated requested type name, fixed violation + bounded shape-only evidence; сохранение sanitized partial contract. API syntax, 2 MB/64 types, failclosed и guards неизменны.
+- Targeted offline regressions: root/type missing/null/wrong-shape/name-mismatch, args=null, SECRET exclusion, partial contract и last-response bytes. Не независимый QA.
+- Live ready `48057354073`: HTTP 200, malformed, bytes_read=313 относится только к последнему ответу. Причина UNKNOWN; auth/лимит не установлены.
+- Сохранить build `48057359819` / artifact `16166490851`, product `cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`, Node 24.22.3, manifest digest `bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726`; без пересборки.
+- Далее Main: независимый QA существующим qa-engineer, CI и разрешённые live gates. Developer здесь не делает merge/dispatch/liveCF/deploy и не меняет product/security/tokens/budget.
+
+### Tracker: approved immutable test release, 2026-12-08
+- New custody base: `51f4cb8da306b2031db95fee83eb6e07d5179cd7`; PR #6 already merged, new Draft PR only.
+- Operator Dashboard evidence (2026-12-08): Workers Free unchanged; Workers today 0/100000; Durable Objects displays “No Durable Objects found”; subdomain iiakg.workers.dev; meteoradar absent; personal-finance has no active routes. Exact DO metrics UNKNOWN. These are operator observations, NOT numeric DO usage or API telemetry.
+- User explicitly accepts these dated observations for simplified TEST admission. This supersedes preceding complete-metrics/GraphQL gates and same-run build requirement. No further GraphQL diagnostics or queries; no product rebuild/tests.
+- Reuse ONLY successful run `48057359819`, artifact `16166490851`, source service `122f5a0c7da0246847a120bf2689168567513c9c`, approved product `cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`, Node `v24.22.3`, manifest SHA256 `bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726`. Expired/unavailable artifact is BLOCKED, never rebuild fallback.
+- Service change: explicit trusted-main manual deploy downloads exact artifact (job-local actions:read), validates original successful run/artifact provenance and sealed bytes; installs locked Wrangler 4.170.0 before CF credentials, using approved product lock with scripts disabled, NO product execution/build/test. Fixed vars.CLOUDFLARE_ACCOUNT_ID + existing secret; expected account subdomain iiakg checked before/after publication.
+- Immediately before consumer, target-only settings GET requires explicit missing-script 404/10007. Existing/unknown Worker blocks overwrite. Exact sealed config contains no routes/custom domains and previews=false. No zone inventory claim; dated target-absence evidence + target config/binding checks are the approved boundary.
+- After publication, workers.dev enabled/previews disabled readback required; manual-off/status retained without DO deletion. Ambiguous writes require status first, not blind deploy retry.
+- Local service regressions are developer verification, NOT independent QA. Main owns current-model QA Engineer review, new-SHA CI, squash merge and explicit dispatch/live test/browser acceptance. Developer does not merge/dispatch/deploy.
+
+### Согласование product/service tracker после base refresh (2026-12-08)
+- Служебные дополнения выше сохранены как история утверждённых этапов. Ограничения «не менять продукт», «не пересобирать» и pins cb440ace… относились к тому immutable release; текущая product delta и новая сборка утверждены отдельно Main. Release pins в service files в этой интеграции НЕ меняются.
+- Текущий product опубликован69a4de2e2cf3b407285af0c33c86fb61f24e3ebf; tree2f31cebd2bf39ae002f45d02f00d0ac30fb41e86 подтверждён Main равным локальному. Последующее обновление PR1 для интеграции main требует QA/CI exact нового SHA.
+- Safe source-blind QA: отдельный immutable dist artifact из финального SHA, без src/tests/credentials/sourcemaps; байтовый manifest+SHA256. Просмотр только через static local server с QA-owned fixture interception /api, все остальные external requests blocked. Это не liveweather и не существующий deploy artifact. Service pins/build dispatch меняет Main отдельным шагом; Developer их не обходит.
