@@ -70,7 +70,7 @@ class ReadinessDiagnosticsTests(unittest.TestCase):
 
     def report(self, payload=b'{}', status=200, error=None, read_error=None):
         response = Mock(status=status)
-        response.read.side_effect = read_error
+        response.read.side_effect = payload if isinstance(payload, tuple) else read_error
         response.read.return_value = payload
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=False)
@@ -126,6 +126,19 @@ with patch('urllib.request.build_opener', return_value=opener):
 
     def test_open_bad_status_line_cli_is_bounded(self):
         self.assert_http_exception_cli('open', 'bad_status', 0)
+
+    def test_malformed_type_cli_retains_stage_and_last_response_bytes(self):
+        root = b'{"data":{"__schema":{"queryType":{"name":"Query"}}}}'
+        last = b'{"data":{"__type":null},"ignored":"SECRET"}'
+        report = self.report((root, last))
+        self.assertEqual(report['reason'], 'ANALYTICS_SCHEMA_MALFORMED')
+        self.assertEqual(report['stage'], '__type')
+        self.assertEqual(report['request_ordinal'], 2)
+        self.assertEqual(report['type_name'], 'Query')
+        self.assertEqual(report['violation'], 'null')
+        self.assertEqual(report['shape']['__type'], 'null')
+        self.assertEqual(report['contract'], {'queryType': {'name': 'Query'}, 'types': []})
+        self.assertEqual(report['fetch'], {'bytes_read': len(last), 'limit_exceeded': False})
 
     def test_json_failure_preserves_status_and_bytes(self):
         report = self.report(b'SECRET')

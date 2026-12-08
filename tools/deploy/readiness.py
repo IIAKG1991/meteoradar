@@ -25,21 +25,65 @@ INTROSPECTION = """query($name: String!) {
 MAX_TYPES = 64
 
 
+# Fixed keys and JSON type labels only; never response values or exception text.
+SHAPE_KEYS = ("data", "__schema", "queryType", "__type", "name", "kind",
+              "fields", "args", "type", "ofType", "inputFields", "enumValues", "defaultValue")
+
+
+def shape(value):
+    if value is None:
+        return "null"
+    return {dict: "object", list: "array", str: "string", bool: "boolean",
+            int: "number", float: "number"}.get(type(value), "other")
+
+
+class SchemaViolation(ValueError):
+    def __init__(self, item, field, reason="wrong-shape"):
+        self.details = {"field": field, "violation": reason,
+                        "shape": {"container": shape(item)}}
+        if isinstance(item, dict):
+            self.details["shape"].update({
+                key: shape(item[key]) if key in item else "missing" for key in SHAPE_KEYS})
+
+
+def required(item, key, expected):
+    if not isinstance(item, dict):
+        raise SchemaViolation(item, key, "null" if item is None else "wrong-shape")
+    if key not in item:
+        raise SchemaViolation(item, key, "missing")
+    value = item[key]
+    if not isinstance(value, expected):
+        raise SchemaViolation(item, key, "null" if value is None else "wrong-shape")
+    return value
+
+
+def malformed(error, status, stage, ordinal, contract=None, name=None):
+    report = {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED",
+              "http_status": status, "stage": stage, "request_ordinal": ordinal}
+    report.update(error.details if isinstance(error, SchemaViolation) else {
+        "field": "schema", "violation": "wrong-shape", "shape": {"container": "object"}})
+    if contract is not None:
+        report["contract"] = contract
+    if name is not None:
+        report["type_name"] = name
+    return report
+
+
 def sanitize_schema(schema):
     truncated = False
 
     def named(item):
-        name = item["name"]
-        if not isinstance(name, str) or not re.fullmatch(r"[_A-Za-z][_0-9A-Za-z]*", name):
-            raise ValueError()
+        name = required(item, "name", str)
+        if not re.fullmatch(r"[_A-Za-z][_0-9A-Za-z]*", name):
+            raise SchemaViolation(item, "name")
         return {"name": name}
 
     def ref(item):
         nonlocal truncated
-        kind = item["kind"]
+        kind = required(item, "kind", str)
         if kind in ("LIST", "NON_NULL"):
             if item.get("name") is not None:
-                raise ValueError()
+                raise SchemaViolation(item, "name")
             result = {"kind": kind, "name": None}
             if item.get("ofType") is None:
                 truncated = True
@@ -47,37 +91,33 @@ def sanitize_schema(schema):
                 result["ofType"] = ref(item["ofType"])
             return result
         if kind not in ("SCALAR", "OBJECT", "INTERFACE", "UNION", "ENUM", "INPUT_OBJECT"):
-            raise ValueError()
+            raise SchemaViolation(item, "kind")
         return {"kind": kind, **named(item)}
 
     def field(item, argument=False):
-        result = {**named(item), "type": ref(item["type"])}
+        result = {**named(item), "type": ref(required(item, "type", dict))}
         if argument and "defaultValue" in item:
             value = item["defaultValue"]
             if value is not None and (not isinstance(value, str) or len(value) > 4096):
-                raise ValueError()
+                raise SchemaViolation(item, "defaultValue")
             result["defaultValue"] = value
         if not argument and "args" in item:
-            if not isinstance(item["args"], list):
-                raise ValueError()
-            result["args"] = [field(arg, True) for arg in item["args"]]
+            result["args"] = [field(arg, True) for arg in required(item, "args", list)]
         return result
 
-    result = {"queryType": named(schema["queryType"]), "types": []}
-    if not isinstance(schema["types"], list):
-        raise ValueError()
-    for item in schema["types"]:
+    result = {"queryType": named(required(schema, "queryType", dict)), "types": []}
+    for item in required(schema, "types", list):
         value = named(item)
         if "kind" in item:
             if item["kind"] not in ("SCALAR", "OBJECT", "INTERFACE", "UNION", "ENUM", "INPUT_OBJECT"):
-                raise ValueError()
+                raise SchemaViolation(item, "kind", "null" if item["kind"] is None else "wrong-shape")
             value["kind"] = item["kind"]
         for key in ("fields", "inputFields", "enumValues"):
             if key not in item:
                 continue
             entries = item[key]
             if entries is not None and not isinstance(entries, list):
-                raise ValueError()
+                raise SchemaViolation(item, key)
             value[key] = None if entries is None else [
                 named(entry) if key == "enumValues" else field(entry, key == "inputFields")
                 for entry in entries]
@@ -101,9 +141,10 @@ def inspect_schema(post):
         return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_UNAVAILABLE", "http_status": status}
     try:
         contract, _ = sanitize_schema({
-            "queryType": body["data"]["__schema"]["queryType"], "types": []})
-    except (KeyError, TypeError, ValueError, RecursionError):
-        return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED"}
+            "queryType": required(required(required(body, "data", dict), "__schema", dict),
+                                  "queryType", dict), "types": []})
+    except (KeyError, TypeError, ValueError, RecursionError) as error:
+        return malformed(error, status, "queryType", 1)
     # Discover actual names along the account path, then only its requested datasets.
     pending = [(contract["queryType"]["name"], ("viewer",))]
     seen = set()
@@ -121,9 +162,9 @@ def inspect_schema(post):
             return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_UNAVAILABLE",
                     "http_status": status, "contract": contract}
         try:
-            item = body["data"]["__type"]
-            if item["name"] != name:
-                raise ValueError()
+            item = required(required(body, "data", dict), "__type", dict)
+            if required(item, "name", str) != name:
+                raise SchemaViolation(item, "name", "name-mismatch")
             clean, cut = sanitize_schema({"queryType": contract["queryType"], "types": [item]})
             item = clean["types"][0]
             if selected is not None:
@@ -144,8 +185,8 @@ def inspect_schema(post):
                         ref = ref["ofType"]
                     if ref.get("name") and ref["kind"] != "SCALAR":
                         pending.append((ref["name"], selection if entry is field else None))
-        except (KeyError, TypeError, ValueError, RecursionError):
-            return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED"}
+        except (KeyError, TypeError, ValueError, RecursionError) as error:
+            return malformed(error, status, "__type", len(seen) + 1, contract, name)
     report = {"status": "BLOCKED", "contract": contract}
     if truncated:
         return dict(report, reason="ANALYTICS_TYPE_REF_TRUNCATED")

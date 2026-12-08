@@ -76,6 +76,55 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(report["contract"]["types"])
         self.assertNotIn("SECRET", json.dumps(report))
 
+    def test_root_malformed_diagnostics_distinguish_shape_without_values(self):
+        cases = [({}, "missing"), ({"queryType": None}, "null"),
+                 ({"queryType": "SECRET"}, "wrong-shape"),
+                 ({"queryType": {"name": "SECRET!"}}, "wrong-shape")]
+        for schema, violation in cases:
+            with self.subTest(violation=violation, schema=schema):
+                report = self.module.inspect_schema(lambda *args: (
+                    200, {"data": {"__schema": schema}, "SECRET": "SECRET"}))
+                self.assertEqual(report["reason"], "ANALYTICS_SCHEMA_MALFORMED")
+                self.assertEqual(report.get("stage"), "queryType")
+                self.assertEqual(report.get("request_ordinal"), 1)
+                self.assertEqual(report.get("violation"), violation)
+                self.assertEqual(report.get("http_status"), 200)
+                self.assertNotIn("type_name", report)
+                self.assertNotIn("contract", report)
+                self.assertTrue(report.get("shape"))
+                self.assertNotIn("SECRET", json.dumps(report))
+
+    def test_type_malformed_diagnostics_preserve_only_completed_contract(self):
+        cases = [({}, "missing", "__type"), ({"__type": None}, "null", "__type"),
+                 ({"__type": "SECRET"}, "wrong-shape", "__type"),
+                 ({"__type": {"name": "SECRET"}}, "name-mismatch", "name"),
+                 ({"__type": {"name": "Viewer", "fields": [{"name": "accounts",
+                    "type": {"kind": "OBJECT", "name": "Account"}, "args": None}]}},
+                  "null", "args")]
+        for data, violation, field in cases:
+            with self.subTest(violation=violation, field=field):
+                schema = self.schema_fixture()
+                transport = self.targeted_post(schema)
+                def post(query, variables):
+                    if variables.get("name") == "Viewer":
+                        return 200, {"data": data, "SECRET": "SECRET"}
+                    return transport(query, variables)
+                report = self.module.inspect_schema(post)
+                self.assertEqual(report.get("stage"), "__type")
+                self.assertEqual(report.get("request_ordinal"), 3)
+                self.assertEqual(report.get("type_name"), "Viewer")
+                self.assertEqual(report.get("violation"), violation)
+                self.assertEqual(report.get("field"), field)
+                self.assertEqual(report.get("http_status"), 200)
+                self.assertEqual(report.get("contract"), {
+                    "queryType": {"name": "Query"}, "types": [schema["types"][0]]})
+                self.assertEqual(report["shape"]["container"], "object")
+                self.assertEqual(report["shape"][field],
+                                 {"missing": "missing", "null": "null",
+                                  "wrong-shape": "string", "name-mismatch": "string"}[violation])
+                self.assertLess(len(json.dumps(report)), 2000)
+                self.assertNotIn("SECRET", json.dumps(report))
+
     def test_graphql_permission_failure_is_sanitized_not_zero(self):
         result = self.module.inspect_schema(lambda query, variables: (
             403, {"errors": [{"message": "SECRET", "extensions": {"code": "FORBIDDEN"}}]}))
@@ -168,13 +217,16 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn("contract", report)
         self.assertNotIn("SECRET", json.dumps(report))
 
-    def test_malformed_structure_is_not_published_or_raised(self):
+    def test_malformed_structure_keeps_only_validated_root(self):
         for schema in (None, [], {"queryType": {"name": "Query"}, "types": [None]},
                        {"queryType": {"name": "Query"}, "types": [{"name": "SECRET!", "fields": "SECRET"}]}):
             with self.subTest(schema=schema):
                 report = self.inspect(schema)
                 self.assertEqual(report["status"], "BLOCKED")
-                self.assertNotIn("contract", report)
+                if isinstance(schema, dict):
+                    self.assertEqual(report.get("contract"), {"queryType": {"name": "Query"}, "types": []})
+                else:
+                    self.assertNotIn("contract", report)
                 self.assertNotIn("SECRET", json.dumps(report))
 
     def test_unknown_quota_metrics_block_without_inventing_query(self):
