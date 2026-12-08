@@ -372,14 +372,16 @@ def api_request(method, path, body, token, allow_missing=False, envelope=False):
                 if namespace_get:
                     raise NamespaceRequestError("NAMESPACE_INVALID_JSON") from None
                 raise
+            errors_empty = isinstance(data, dict) and (data.get("errors") == [] or (
+                namespace_get and "errors" in data and data["errors"] is None))
             if (response.status != 200 or not isinstance(data, dict)
-                    or data.get("success") is not True or data.get("errors") != []
+                    or data.get("success") is not True or not errors_empty
                     or (allow_missing and data.get("result") is None)):
                 if namespace_get:
-                    details = diagnostic_shape(data, {"success": "boolean", "errors": "array",
+                    details = diagnostic_shape(data, {"success": "boolean", "errors": "array|null",
                                                      "result": "array", "result_info": "object"})
                     details.update(success_true=isinstance(data, dict) and data.get("success") is True,
-                                   errors_empty=isinstance(data, dict) and data.get("errors") == [])
+                                   errors_empty=errors_empty)
                     raise NamespaceRequestError("NAMESPACE_INVALID_ENVELOPE", **details)
                 raise ValueError("API_RESPONSE")
             return data if envelope else data["result"]

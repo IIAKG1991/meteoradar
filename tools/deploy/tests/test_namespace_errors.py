@@ -108,3 +108,75 @@ class NamespaceErrorTests(unittest.TestCase):
                 self.configure(opener, "valid", json.dumps(data).encode())
                 self.assertEqual(self.m.api_request("GET", self.path, None, "fake", envelope=envelope),
                                  data if envelope else data["result"])
+
+    def ownership_with_envelope(self, data):
+        with patch.object(self.m.urllib.request, "build_opener") as opener:
+            self.configure(opener, "valid", json.dumps(data).encode())
+            def api(method, path, **kw):
+                if "/namespaces?" in path:
+                    return self.m.api_request(method, path, None, "SECRET_TOKEN", **kw)
+                return self.fixture.api(method, path, **kw)
+            report = self.m.ownership_status(api, test_update.ACCOUNT)
+        self.assertNotIn("SECRET", json.dumps(report))
+        self.assertNotIn(test_update.NAMESPACE, json.dumps(report))
+        return report
+
+    def test_explicit_null_errors_allows_verified_namespace_ownership(self):
+        data = dict(self.fixture.api("GET", self.path), success=True, errors=None)
+        report = self.ownership_with_envelope(data)
+        self.assertEqual((report["status"], report["reason"]), ("PASS", "OWNERSHIP_VERIFIED"))
+        for envelope in (False, True):
+            with self.subTest(envelope=envelope), patch.object(
+                    self.m.urllib.request, "build_opener") as opener:
+                self.configure(opener, "valid", json.dumps(data).encode())
+                self.assertEqual(self.m.api_request("GET", self.path, None, "fake", envelope=envelope),
+                                 data if envelope else data["result"])
+
+    def test_null_errors_diagnostic_still_blocks_nontrue_success(self):
+        for success in (False, None, 1, "true"):
+            data = dict(self.fixture.api("GET", self.path), success=success, errors=None)
+            report = self.ownership_with_envelope(data)
+            self.assertEqual(report["reason"], "NAMESPACE_INVALID_ENVELOPE")
+            check = report["checks"][-1]
+            self.assertFalse(check["success_true"])
+            self.assertTrue(check["errors_empty"])
+            self.assertEqual(check["fields"]["errors"],
+                             {"present": True, "expected_type": "array|null", "actual_type": "null"})
+
+    def test_missing_nonempty_or_wrong_type_errors_remain_blocked(self):
+        for errors in (["SECRET"], {}, "", False, 0, "SECRET"):
+            data = dict(self.fixture.api("GET", self.path), success=True, errors=errors)
+            report = self.ownership_with_envelope(data)
+            self.assertEqual(report["reason"], "NAMESPACE_INVALID_ENVELOPE")
+            self.assertFalse(report["checks"][-1]["errors_empty"])
+        data.pop("errors")
+        report = self.ownership_with_envelope(data)
+        self.assertEqual(report["reason"], "NAMESPACE_INVALID_ENVELOPE")
+        self.assertFalse(report["checks"][-1]["errors_empty"])
+
+    def test_null_errors_does_not_bypass_inventory_or_owner_checks(self):
+        data = dict(self.fixture.api("GET", self.path), success=True, errors=None)
+        for changes, reason in [
+                ({"result": None}, "NAMESPACE_INVENTORY"),
+                ({"result": ["SECRET"]}, "NAMESPACE_INVENTORY"),
+                ({"result_info": None}, "NAMESPACE_INVENTORY"),
+                ({"result_info": dict(data["result_info"], count=2)}, "NAMESPACE_INVENTORY"),
+                *[({"result": [dict(self.fixture.namespace, **{key: value})]}, "NAMESPACE_OWNER")
+                  for key, value in [("script", "SECRET"), ("class", "SECRET"),
+                                     ("use_sqlite", False), ("id", "SECRET")]]]:
+            with self.subTest(changes=changes):
+                report = self.ownership_with_envelope(dict(data, **changes))
+                self.assertEqual((report["status"], report["reason"]), ("BLOCKED", reason))
+
+    def test_null_errors_is_not_accepted_outside_bounded_namespace_get(self):
+        data = dict(self.fixture.api("GET", self.path), success=True, errors=None)
+        for method, path in [("POST", self.path), ("GET", self.path.replace("page=1&", "page=11&")),
+                             ("GET", "/accounts/" + test_update.ACCOUNT + "/workers/subdomain"),
+                             ("GET", "/accounts/" + test_update.ACCOUNT + "/workers/scripts/meteoradar/settings"),
+                             ("GET", "/accounts/" + test_update.ACCOUNT + "/workers/scripts/meteoradar/subdomain"),
+                             ("GET", "/graphql")]:
+            with self.subTest(method=method, path=path), patch.object(
+                    self.m.urllib.request, "build_opener") as opener:
+                self.configure(opener, "valid", json.dumps(data).encode())
+                with self.assertRaisesRegex(ValueError, "^API_UNAVAILABLE_OR_MALFORMED$"):
+                    self.m.api_request(method, path, None, "fake", envelope=True)
