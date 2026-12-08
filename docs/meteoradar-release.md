@@ -134,6 +134,43 @@ Author verification: RED showed the missing diagnostic/CLI mode; GREEN passed
 passed. CI's pinned Python 3.11.14 and independent QA remain unverified here.
 Product tests/build were not repeated; the retained artifact was not rebuilt.
 
+### Confirmed nullable-errors envelope correction
+
+Main supplied the complete log for ownership-status **48095906501**, job
+**147581931402**, service `7500c04bad1f7f800fd2b9319b2836677089e268`:
+account-subdomain and settings/bindings/compatibility PASS; namespaces blocked by
+NAMESPACE_INVALID_ENVELOPE with success=true, result array, result_info object,
+and **errors present with JSON null**. This establishes an envelope mismatch,
+not HTTP 403 or an authorization failure. Earlier consumer **48087291407** remains
+UNKNOWN.
+
+Official contract cross-check (2026-12-08): the
+[HTTP API reference](https://developers.cloudflare.com/api/resources/durable_objects/subresources/namespaces/methods/list/)
+describes errors as an array, not explicitly nullable. The generated Python
+[namespace list](https://github.com/cloudflare/cloudflare-python/blob/main/src/cloudflare/resources/durable_objects/namespaces/namespaces.py)
+uses [SyncV4PagePaginationArray](https://github.com/cloudflare/cloudflare-python/blob/main/src/cloudflare/pagination.py),
+whose model declares result/result_info and does not enforce an errors field.
+Thus this is a narrow compatibility adjustment for the observed live null, not
+an assertion that the published HTTP schema explicitly guarantees nullable errors.
+
+Only the existing bounded namespace GET accepts **explicit errors:null or []**
+as no errors, still requiring success **is True**. Missing errors, wrong types
+and nonempty errors remain blocked. Diagnostics use expected type array|null;
+errors_empty now means either accepted no-error representation, independently
+of success_true. All inventory/pagination, ownership/class/SQLite, continuity,
+allowlist, size/page limits, pins and other API paths remain unchanged.
+
+Author verification on Python **3.13.5**:
+`python3 -m unittest discover -s tools/deploy/tests -p test_namespace_errors.py -v`
+showed RED (10 assertion failures across 9 tests, including subtests), then GREEN
+(**9 tests PASS**, including 5 new regressions). Coverage includes null success,
+strict success booleans, missing/nonempty/wrong errors, malformed inventory,
+pagination mismatch, owner/class/SQLite mismatch, other paths and sanitized
+reports. `git diff --check` PASS. This is not independent QA or new-SHA CI.
+Older suites/product/build/live CF/GraphQL were not rerun per the scoped request.
+No dispatch/merge/deploy/rebuild; retained artifact, product and manifest unchanged.
+Main must update the existing external tracker and own remaining QA/CI/release gates.
+
 ## Offline evidence and remaining gates
 
 Targeted author verification: release consumer/workflow guard regressions and new
