@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import importlib.util
+import http.client
 import json
 import os
 from pathlib import Path
@@ -215,6 +216,11 @@ def ownership_status(api, account):
         report["checks"].append(check)
         try:
             data = api("GET", path, **kw)
+        except NamespaceRequestError as error:
+            if stage != "namespaces":
+                raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
+            check.update(error.details)
+            raise
         except (ValueError, OSError, KeyError, AttributeError, TypeError):
             raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
         if stage == "account-subdomain":
@@ -289,6 +295,8 @@ def ownership_status(api, account):
 
     try:
         existing_owner(read_only, account)
+    except NamespaceRequestError as error:
+        report["reason"] = str(error)
     except (ValueError, OSError, KeyError, AttributeError, TypeError) as error:
         reasons = {"ACCOUNT_SUBDOMAIN", "TARGET_SETTINGS", "TARGET_BINDINGS",
                    "NAMESPACE_INVENTORY", "NAMESPACE_OWNER", "PUBLIC_SWITCHES_UNVERIFIED",
@@ -333,7 +341,17 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class NamespaceRequestError(ValueError):
+    """Only locally constructed codes and sanitized boundary evidence."""
+    def __init__(self, reason, **details):
+        super().__init__(reason)
+        self.details = details
+
+
 def api_request(method, path, body, token, allow_missing=False, envelope=False):
+    namespace_get = method == "GET" and re.fullmatch(
+        r"/accounts/[a-f0-9]{32}/workers/durable_objects/namespaces\?page=(?:[1-9]|10)&per_page=100",
+        path) is not None
     request = urllib.request.Request(
         "https://api.cloudflare.com/client/v4" + path,
         data=None if body is None else json.dumps(body).encode(),
@@ -341,16 +359,35 @@ def api_request(method, path, body, token, allow_missing=False, envelope=False):
         method=method)
     try:
         with urllib.request.build_opener(NoRedirect).open(request, timeout=30) as response:
+            if namespace_get and response.status != 200:
+                raise NamespaceRequestError("NAMESPACE_HTTP_ERROR", http_status=response.status)
             raw = response.read(2_000_001)
             if len(raw) > 2_000_000:
+                if namespace_get:
+                    raise NamespaceRequestError("NAMESPACE_RESPONSE_TOO_LARGE")
                 raise ValueError("API_RESPONSE")
-            data = json.loads(raw)
+            try:
+                data = json.loads(raw)
+            except (ValueError, UnicodeError):
+                if namespace_get:
+                    raise NamespaceRequestError("NAMESPACE_INVALID_JSON") from None
+                raise
             if (response.status != 200 or not isinstance(data, dict)
                     or data.get("success") is not True or data.get("errors") != []
                     or (allow_missing and data.get("result") is None)):
+                if namespace_get:
+                    details = diagnostic_shape(data, {"success": "boolean", "errors": "array",
+                                                     "result": "array", "result_info": "object"})
+                    details.update(success_true=isinstance(data, dict) and data.get("success") is True,
+                                   errors_empty=isinstance(data, dict) and data.get("errors") == [])
+                    raise NamespaceRequestError("NAMESPACE_INVALID_ENVELOPE", **details)
                 raise ValueError("API_RESPONSE")
             return data if envelope else data["result"]
+    except NamespaceRequestError:
+        raise
     except urllib.error.HTTPError as error:
+        if namespace_get:
+            raise NamespaceRequestError("NAMESPACE_HTTP_ERROR", http_status=error.code) from None
         # Only Cloudflare's documented missing-script response proves absence.
         try:
             data = json.loads(error.read(2_000_001))
@@ -363,7 +400,15 @@ def api_request(method, path, body, token, allow_missing=False, envelope=False):
         except (OSError, ValueError, AttributeError):
             pass
         raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
-    except (OSError, KeyError, ValueError):
+    except OSError:
+        if namespace_get:
+            raise NamespaceRequestError("NAMESPACE_TRANSPORT_ERROR") from None
+        raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
+    except http.client.HTTPException:
+        if namespace_get:
+            raise NamespaceRequestError("NAMESPACE_TRANSPORT_ERROR") from None
+        raise
+    except (KeyError, ValueError):
         raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
 
 
