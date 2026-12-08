@@ -13,6 +13,69 @@ class ReadinessTests(unittest.TestCase):
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
 
+    def targeted_post(self, schema, calls=None):
+        def post(query, variables):
+            if calls is not None:
+                calls.append((query, variables))
+            if "types {" in query:
+                return 200, None
+            if "__type(" in query:
+                item = next((t for t in schema["types"] if isinstance(t, dict) and t.get("name") == variables["name"]), None)
+                return 200, {"data": {"__type": item}}
+            return 200, {"data": {"__schema": {"queryType": schema["queryType"]}}}
+        return post
+
+    def test_discovery_fetches_only_reachable_types_not_full_schema(self):
+        schema = self.schema_fixture()
+        schema["types"].append({"name": "Unrelated", "fields": []})
+        calls = []
+        report = self.module.inspect_schema(self.targeted_post(schema, calls))
+        self.assertEqual(report["status"], "PASS")
+        self.assertNotIn("Unrelated", json.dumps(report))
+        self.assertTrue(all("types {" not in query for query, _ in calls))
+        self.assertLessEqual(len(calls), 65)
+
+    def test_settings_and_input_contract_are_discovered_without_unrelated_datasets(self):
+        schema = self.schema_fixture()
+        schema["types"][2]["fields"] += [
+            {"name": "settings", "type": {"kind": "OBJECT", "name": "Settings"}},
+            {"name": "unrelatedDataset", "type": {"kind": "OBJECT", "name": "Unrelated"}}]
+        schema["types"] += [
+            {"name": "Settings", "fields": [
+                {"name": "workersInvocationsAdaptive", "type": {"kind": "OBJECT", "name": "Limits"}},
+                {"name": "unrelatedDataset", "type": {"kind": "OBJECT", "name": "Unrelated"}}]},
+            {"name": "Limits", "fields": [
+                {"name": "enabled", "type": {"kind": "SCALAR", "name": "Boolean"}}]}]
+        report = self.inspect(schema)
+        self.assertEqual(report["status"], "PASS")
+        self.assertIn("Limits", json.dumps(report))
+        self.assertNotIn("Unrelated", json.dumps(report))
+
+    def test_recursive_type_discovery_stops_at_fixed_budget(self):
+        schema = self.schema_fixture()
+        schema["types"][4]["fields"].append(
+            {"name": "next", "type": {"kind": "OBJECT", "name": "Chain0"}})
+        for i in range(70):
+            schema["types"].append({"name": "Chain" + str(i), "fields": [
+                {"name": "next", "type": {"kind": "OBJECT", "name": "Chain" + str(i + 1)}}]})
+        calls = []
+        report = self.module.inspect_schema(self.targeted_post(schema, calls))
+        self.assertEqual(report["reason"], "ANALYTICS_DISCOVERY_LIMIT")
+        self.assertEqual(len(calls), 65)
+        self.assertEqual(len(report["contract"]["types"]), 64)
+
+    def test_later_fetch_failure_retains_sanitized_partial_evidence(self):
+        schema = self.schema_fixture()
+        transport = self.targeted_post(schema)
+        def post(query, variables):
+            if variables.get("name") == "Row":
+                return 200, {"errors": [{"message": "SECRET"}]}
+            return transport(query, variables)
+        report = self.module.inspect_schema(post)
+        self.assertEqual(report["reason"], "ANALYTICS_SCHEMA_UNAVAILABLE")
+        self.assertTrue(report["contract"]["types"])
+        self.assertNotIn("SECRET", json.dumps(report))
+
     def test_graphql_permission_failure_is_sanitized_not_zero(self):
         result = self.module.inspect_schema(lambda query, variables: (
             403, {"errors": [{"message": "SECRET", "extensions": {"code": "FORBIDDEN"}}]}))
@@ -37,10 +100,10 @@ class ReadinessTests(unittest.TestCase):
                 {"name": "sum", "type": {"kind": "OBJECT", "name": name + "Sum"}}]},
                 {"name": name + "Sum", "fields": [
                     {"name": "requests", "type": {"kind": "SCALAR", "name": "Int"}}]}]
-        result = self.module.inspect_schema(lambda query, variables: (
-            200, {"data": {"__schema": {"queryType": {"name": "Query"}, "types": types}}}))
+        result = self.inspect({"queryType": {"name": "Query"}, "types": types})
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result.get("contract"), {"queryType": {"name": "Query"}, "types": types})
+        self.assertEqual({t["name"]: t for t in result["contract"]["types"]},
+                         {t["name"]: t for t in types})
         self.assertEqual(result["datasets"]["workersInvocationsAdaptive"]["sum"], ["requests"])
 
     def test_unrelated_types_cannot_impersonate_account_datasets(self):
@@ -63,7 +126,7 @@ class ReadinessTests(unittest.TestCase):
             {"name": "Viewer", "fields": [{"name": "accounts", "type": wrapped("Account")}]},
             {"name": "Account", "fields": [
                 {"name": name, "args": [{"name": "orderBy", "defaultValue": "[]",
-                    "type": wrapped("String", "SCALAR")}], "type": wrapped("Row")}
+                    "type": wrapped("Order", "ENUM")}], "type": wrapped("Row")}
                 for name in self.module.DATASETS]},
             {"name": "Row", "fields": [{"name": "sum", "type": ref("Sum")}]},
             {"name": "Sum", "fields": [{"name": "requests",
@@ -72,13 +135,16 @@ class ReadinessTests(unittest.TestCase):
         return {"queryType": {"name": "Query"}, "types": types}
 
     def inspect(self, schema):
-        return self.module.inspect_schema(lambda *args: (200, {"data": {"__schema": schema}}))
+        if not isinstance(schema, dict) or "queryType" not in schema:
+            return self.module.inspect_schema(lambda *args: (200, {"data": {"__schema": schema}}))
+        return self.module.inspect_schema(self.targeted_post(schema))
 
     def test_nested_wrappers_arguments_enums_and_defaults_survive(self):
         schema = self.schema_fixture()
         report = self.inspect(schema)
         self.assertEqual(report["status"], "PASS")
-        self.assertEqual(report["contract"], schema)
+        self.assertEqual({t["name"]: t for t in report["contract"]["types"]},
+                         {t["name"]: t for t in schema["types"]})
         self.assertIn("defaultValue", self.module.INTROSPECTION)
         self.assertIn("enumValues", self.module.INTROSPECTION)
         self.assertEqual(self.module.TYPE_REF.count("ofType"), 8)

@@ -1,6 +1,6 @@
 # Метеорадар — ТЗ v1
 Дата: 2026-12-02. Статус: утверждено пользователем.
-Согласовано личное некоммерческое использование; создание private-репозитория meteoradar в существующем аккаунте GitHub, первоначальный push, GitHub Actions только в бесплатных лимитах. Целевая площадка — существующая инфраструктура Cloudflare. Дополнительные расходы запрещены. Merge и deploy требуют отдельного разрешения на конкретную проверенную версию. Архитектуру до реализации утверждает Main.
+Согласовано личное некоммерческое использование; создание private-репозитория meteoradar в существующем аккаунте GitHub, первоначальный push, GitHub Actions только в бесплатных лимитах. Целевая площадка — существующая инфраструктура Cloudflare. Дополнительные расходы запрещены. Merge и deploy требуют отдельного разрешения на конкретную проверенную версию. **SUPERSEDED 2026-12-08:** актуальные полномочия и Public-статус указаны в дополнении ниже. Архитектуру до реализации утверждает Main.
 
 ## Problem Statement
 Нужно бесплатное русскоязычное веб-приложение погоды для Москвы и Санкт-Петербурга с выбором административного района, сравнением моделей и прозрачной оценкой расхождений. Нельзя выдавать модельный прогноз за наблюдение, а районную навигацию — за повышенное пространственное разрешение.
@@ -91,6 +91,21 @@ UTC внутри, Europe/Moscow на экране. Различать valid time
 Настоящие радарные наблюдения/nowcasting без подтверждённого источника, прогноз для отдельного дома, новые города, аккаунты, платежи, реклама, push, новые серверы/домены/расходы, гарантированный SLA, собственная численная модель, необоснованные обученные веса.
 
 ## Further Notes
-Разработка не начата. После утверждения ТЗ: Main утверждает архитектуру и готовит согласованный проект; задачи и зависимости ведутся в Local Markdown в Git; Developer реализует в Managed Worktree; Draft PR допускается до независимого QA; исправления повторно проверяются. Merge — только при успешных QA/CI и отдельном разрешении на конкретный PR/SHA. Deploy — отдельное разрешение на версию и окружение.
+Разработка не начата. После утверждения ТЗ: Main утверждает архитектуру и готовит согласованный проект; задачи и зависимости ведутся в Local Markdown в Git; Developer реализует в Managed Worktree; Draft PR допускается до независимого QA; исправления повторно проверяются. Merge — только при успешных QA/CI и отдельном разрешении на конкретный PR/SHA. Deploy — отдельное разрешение на версию и окружение. **SUPERSEDED 2026-12-08:** отдельные merge approvals больше не нужны; действует дополнение ниже.
 До старта нужно определить разрешённую существующую инфраструктуру и репозиторий либо явно локальный проект. Создание private-репозитория и первоначальный push требуют включённого в согласование разрешения. Это ТЗ не выдаёт их автоматически.
 Документ составлен по отчёту Architect и проверенным Main страницам. API-пробы, официальные перечни районов, геометрии, архивы и инфраструктура пока не проверены. Архитектор не имел веб-доступа; его предварительные ссылки не считаются проверенными доказательствами.
+
+
+## Утверждённое дополнение 2026-12-08 — выпуск и текущие gates
+- Репозиторий IIAKG1991/meteoradar — Public (прежние private-положения выше SUPERSEDED).
+- Main автономно выполняет squash merge в main на проверенном текущем SHA после независимого QA/CI; отдельное согласование merge больше не требуется. Testdeploy разрешён только для проверенного продукта/artifact при достаточных gates.
+- Неизменны: $0, Workers Free, 2 пользователя, один meteoradar.<accountsubdomain>.workers.dev, preview_urls=false; ручное отключение без удаления Durable Object. Tokens/security/budget/scopes не расширяются.
+- Продукт exact cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe уже прошёл QA/CI; продуктовые файлы не меняются, прежние product suites повторно не запускаются.
+- Владелец ограниченной коррекции release tooling — Developer; независимый QA — существующий qa-engineer; live evidence, dispatch, merge и deploy — Main.
+- База коррекции: c32204351165267f613dd28d60a0167e960ac890, исходный worktree чистый.
+- Evidence Main: ready run https://github.com/IIAKG1991/meteoradar/actions/runs/48054079635, observed_at 2026-12-08T11:53:32Z: HTTP 200, bytes_read=2000001, limit_exceeded=true, RESPONSE_TOO_LARGE. Это отказ oversized full-schema discovery, не auth.
+- Исправление: queryType + отдельные __type по доказанным ссылкам viewer/accounts и четырём необходимым datasets/settings; не более 64 types, лимит ответа 2 MB сохранён. Sanitized partial contract сохраняется при транспортном отказе/лимите; schema не является usage.
+- Evidence Main: build run https://github.com/IIAKG1991/meteoradar/actions/runs/48054283597, 2026-12-08T11:55:08: seal BLOCKED: NESTED_MANIFEST, exit 2. В exact product Git подтверждён public/geography/manifest.json; стандартный Vite build копирует public в dist, workflow копирует dist в release. Исправление включает вложенные asset manifest в digest inventory; исключение только для корневого release/manifest.json. Geography не удаляется/не меняется.
+- Статус: локальные targeted regressions; не готовность safe deploy. Новый CI sealed artifact/digest и независимый QA ещё требуются.
+- Следующие gates: Main получает live bounded contract/settings evidence, затем подтверждает metric mapping и реальные usage queries (локально live contract отсутствует). Не выдавать schema или synthetic fixtures за usage.
+- Далее: same-run sealed artifact и credential-isolated consumption; account identity сверить с прежним preflight evidence; routes/domain verification только meteoradar; deploy не подключать до достаточных gates. Wrangler 4.170.0 и версии Actions не изменены.
