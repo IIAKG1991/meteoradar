@@ -106,6 +106,23 @@ malformed predicate inputs use OWNERSHIP_RESPONSE_MALFORMED. Prior sanitized
 checks remain available. A PASS proves current ownership predicates only, not
 which artifact is installed or whether the earlier consumer ran.
 
+### Namespace GET boundary classification
+
+Main reports ownership-status run **48092632598**, job **147570222832**:
+account-subdomain and settings/bindings PASS; namespaces blocked with
+API_UNAVAILABLE_OR_MALFORMED; switches unverified. HTTP 403, insufficient scopes
+and an incorrect API path are **not established**.
+
+Only the bounded namespace GET now distinguishes NAMESPACE_HTTP_ERROR (numeric
+http_status), NAMESPACE_TRANSPORT_ERROR, NAMESPACE_INVALID_JSON,
+NAMESPACE_RESPONSE_TOO_LARGE and NAMESPACE_INVALID_ENVELOPE. Invalid envelopes
+include known-field types/presence and success_true/errors_empty booleans only.
+HTTP error bodies/headers and exception strings are not read into the report.
+Other API paths retain their existing handling; ownership predicates, GET
+allowlist, response/page limits, guards, pins and consumer are unchanged.
+This is offline diagnostic instrumentation, not evidence of the live root cause.
+No deploy retry or rebuild is authorized by these codes.
+
 Main's existing tracker is outside this checkout: record this diagnostic handoff
 there, leaving live diagnosis/release UNKNOWN until separately reviewed and run.
 Independent QA/new-SHA CI remain gates. No live CF, dispatch, merge or deploy was
