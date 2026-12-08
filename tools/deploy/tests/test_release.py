@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import io
 from pathlib import Path
 import tempfile
 import subprocess
@@ -102,6 +103,80 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "^API_UNAVAILABLE_OR_MALFORMED$"):
                 self.m.api_request("GET", "/accounts/" + "a" * 32, None, "fake")
 
-    def test_unknown_gates_never_execute_or_read_credentials(self):
-        with self.assertRaisesRegex(ValueError, "ACCOUNT_GATES_UNIMPLEMENTED"):
-            self.m.deploy()
+    def source(self):
+        return (
+            {"id": 48057359819, "head_sha": "122f5a0c7da0246847a120bf2689168567513c9c",
+             "head_branch": "main", "event": "workflow_dispatch", "status": "completed",
+             "conclusion": "success", "path": ".github/workflows/meteoradar-release.yml",
+             "run_attempt": 1, "repository": {"full_name": "IIAKG1991/meteoradar"}},
+            {"id": 16166490851, "expired": False, "name": "meteoradar-48057359819-1",
+             "workflow_run": {"id": 48057359819, "head_sha": "122f5a0c7da0246847a120bf2689168567513c9c"}}
+        )
+
+    def test_source_rejects_wrong_run_artifact_expiry_and_revision(self):
+        self.assertTrue(hasattr(self.m, "verify_source"), "immutable source gate missing")
+        run, asset = self.source()
+        self.m.verify_source(run, asset)
+        for obj, key, wrong in ((run, "id", 1), (run, "head_sha", "a"*40),
+                                (run, "conclusion", "failure"), (run, "event", "pull_request"),
+                                (asset, "id", 2), (asset, "expired", True)):
+            old = obj[key]
+            obj[key] = wrong
+            with self.assertRaises(ValueError):
+                self.m.verify_source(run, asset)
+            obj[key] = old
+
+    def test_deploy_checks_identity_collision_and_readback(self):
+        self.assertTrue(hasattr(self.m, "deploy_artifact"), "authorized consumer missing")
+        calls = []
+        def api(method, path, body=None, **kwargs):
+            calls.append(path)
+            if path.endswith("/workers/subdomain"):
+                return {"subdomain": "iiakg"}
+            if path.endswith("/settings"):
+                return None
+            return {"enabled": True, "previews_enabled": False}
+        with patch.object(self.m.artifact, "verify"), patch.object(self.m, "consume") as consume:
+            self.m.deploy_artifact(api, Path("/release"), Path("/node"), Path("/wrangler"),
+                                   "a"*32, "fake")
+            consume.assert_called_once()
+        self.assertEqual(calls, [
+            "/accounts/"+"a"*32+"/workers/subdomain",
+            "/accounts/"+"a"*32+"/workers/scripts/meteoradar/settings",
+            "/accounts/"+"a"*32+"/workers/subdomain",
+            "/accounts/"+"a"*32+"/workers/scripts/meteoradar/subdomain"])
+
+    def test_deploy_never_overwrites_or_uses_other_subdomain(self):
+        self.assertTrue(hasattr(self.m, "deploy_artifact"), "authorized consumer missing")
+        for identity, existing in (("other", None), ("iiakg", {}), ("iiakg", {"bindings": []})):
+            def api(method, path, body=None, **kwargs):
+                return {"subdomain": identity} if path.endswith("/workers/subdomain") else existing
+            with patch.object(self.m.artifact, "verify"), patch.object(self.m, "consume") as consume:
+                with self.assertRaises(ValueError):
+                    self.m.deploy_artifact(api, Path("/release"), Path("/node"), Path("/wrangler"),
+                                           "a"*32, "fake")
+                consume.assert_not_called()
+
+
+    def test_only_explicit_missing_script_404_allows_creation(self):
+        path = "/accounts/"+"a"*32+"/workers/scripts/meteoradar/settings"
+        for status, code, allowed in ((404, 10007, True), (403, 10007, False),
+                                      (404, 10000, False), (500, 10007, False)):
+            error = self.m.urllib.error.HTTPError("https://unused", status, "SECRET", {},
+                io.BytesIO(json.dumps({"success": False, "errors": [{"code": code}]}).encode()))
+            with patch.object(self.m.urllib.request, "build_opener") as opener:
+                opener.return_value.open.side_effect = error
+                if allowed:
+                    self.assertIsNone(self.m.api_request("GET", path, None, "fake", allow_missing=True))
+                else:
+                    with self.assertRaisesRegex(ValueError, "^API_UNAVAILABLE_OR_MALFORMED$"):
+                        self.m.api_request("GET", path, None, "fake", allow_missing=True)
+
+    def test_successful_null_settings_is_not_absence(self):
+        with patch.object(self.m.urllib.request, "build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = b'{"success":true,"errors":[],"result":null}'
+            with self.assertRaises(ValueError):
+                self.m.api_request("GET", "/accounts/"+"a"*32+
+                    "/workers/scripts/meteoradar/settings", None, "fake", allow_missing=True)
