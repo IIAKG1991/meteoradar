@@ -159,6 +159,6 @@ with patch('urllib.request.build_opener', return_value=opener):
 
     def test_sanitization_and_truncation_remain_failclosed(self):
         schema = {'queryType': {'name': 'Query'}, 'types': [{'name': 'Query', 'description': 'SECRET', 'fields': [{'name': 'viewer', 'type': {'kind': 'LIST', 'name': None}}]}]}
-        report = self.report(json.dumps({'data': {'__schema': schema}, 'SECRET': 'SECRET'}).encode())
+        report = self.report(json.dumps({'data': {'__schema': schema, '__type': schema['types'][0]}, 'SECRET': 'SECRET'}).encode())
         self.assertEqual(report['reason'], 'ANALYTICS_TYPE_REF_TRUNCATED')
         self.assertIn('contract', report)

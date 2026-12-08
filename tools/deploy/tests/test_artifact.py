@@ -85,6 +85,24 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
 
+    def test_nested_asset_manifest_is_sealed_and_tampering_is_rejected(self):
+        asset = self.root / "dist/geography/manifest.json"
+        asset.parent.mkdir()
+        asset.write_text('{"districts": 146}')
+        original = asset.read_bytes()
+        digest = self.module.seal(self.root, self.module.SHA, "v24.1.0")
+        self.module.verify(self.root, digest)
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        self.assertIn("dist/geography/manifest.json", manifest["files"])
+        self.assertNotIn("manifest.json", manifest["files"])
+        self.assertEqual(asset.read_bytes(), original)
+        asset.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "ARTIFACT_MISMATCH"):
+            self.module.verify(self.root, digest)
+        asset.unlink()
+        with self.assertRaisesRegex(ValueError, "ARTIFACT_MISMATCH"):
+            self.module.verify(self.root, digest)
+
     def test_untrusted_manifest_digest_rejected(self):
         self.module.seal(self.root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
         for digest in ("", "f" * 64, "../manifest.json"):

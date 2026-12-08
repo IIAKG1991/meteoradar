@@ -10,7 +10,7 @@ import sys
 SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
 REQUIRED_FILES = {"wrangler.json", "bundle/worker.js", "dist/index.html"}
 FAILURE_REASONS = {
-    "ARTIFACT_ROOT", "ARTIFACT_LINK_OR_SPECIAL_FILE", "NESTED_MANIFEST",
+    "ARTIFACT_ROOT", "ARTIFACT_LINK_OR_SPECIAL_FILE",
     "ARTIFACT_REQUIRED_FILES", "ARTIFACT_UNEXPECTED_FILE", "ARTIFACT_CONFIG",
     "APPLICATION_SHA_MISMATCH", "BUILD_PROVENANCE", "MANIFEST_DIGEST",
     "MANIFEST_MISMATCH", "ARTIFACT_MISMATCH", "APPLICATION_CHECKOUT_REQUIRED",
@@ -44,10 +44,8 @@ def inventory(root):
     for path in sorted(root.rglob("*")):
         if path.is_symlink() or not (path.is_dir() or path.is_file()):
             raise ValueError("ARTIFACT_LINK_OR_SPECIAL_FILE")
-        if path.is_file() and path.name != "manifest.json":
+        if path.is_file() and path != root / "manifest.json":
             files[path.relative_to(root).as_posix()] = digest(path.read_bytes())
-        elif path.name == "manifest.json" and path.parent != root:
-            raise ValueError("NESTED_MANIFEST")
     missing = REQUIRED_FILES - files.keys()
     if missing:
         raise ValueError("ARTIFACT_REQUIRED_FILES", sorted(missing))

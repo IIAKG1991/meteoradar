@@ -14,13 +14,15 @@ DATASETS = ("workersInvocationsAdaptive", "durableObjectsInvocationsAdaptiveGrou
 TYPE_REF = "kind name"
 for _ in range(8):
     TYPE_REF = "kind name ofType { " + TYPE_REF + " }"
-INTROSPECTION = """query {
-  __schema { queryType { name } types { name kind
+ROOT_QUERY = "query { __schema { queryType { name } } }"
+INTROSPECTION = """query($name: String!) {
+  __type(name: $name) { name kind
     fields { name args { name defaultValue type { REF } } type { REF } }
     inputFields { name defaultValue type { REF } }
     enumValues { name }
-  } }
+  }
 }""".replace("REF", TYPE_REF)
+MAX_TYPES = 64
 
 
 def sanitize_schema(schema):
@@ -94,13 +96,56 @@ def typename(item):
 
 
 def inspect_schema(post):
-    status, body = post(INTROSPECTION, {})
+    status, body = post(ROOT_QUERY, {})
     if status != 200 or not isinstance(body, dict) or body.get("errors"):
         return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_UNAVAILABLE", "http_status": status}
     try:
-        contract, truncated = sanitize_schema(body["data"]["__schema"])
+        contract, _ = sanitize_schema({
+            "queryType": body["data"]["__schema"]["queryType"], "types": []})
     except (KeyError, TypeError, ValueError, RecursionError):
         return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED"}
+    # Discover actual names along the account path, then only its requested datasets.
+    pending = [(contract["queryType"]["name"], ("viewer",))]
+    seen = set()
+    truncated = False
+    while pending:
+        name, selected = pending.pop(0)
+        if name in seen:
+            continue
+        if len(seen) >= MAX_TYPES:
+            return {"status": "BLOCKED", "reason": "ANALYTICS_DISCOVERY_LIMIT",
+                    "contract": contract}
+        seen.add(name)
+        status, body = post(INTROSPECTION, {"name": name})
+        if status != 200 or not isinstance(body, dict) or body.get("errors"):
+            return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_UNAVAILABLE",
+                    "http_status": status, "contract": contract}
+        try:
+            item = body["data"]["__type"]
+            if item["name"] != name:
+                raise ValueError()
+            clean, cut = sanitize_schema({"queryType": contract["queryType"], "types": [item]})
+            item = clean["types"][0]
+            if selected is not None:
+                item["fields"] = [f for f in (item.get("fields") or []) if f["name"] in selected]
+            contract["types"].append(item)
+            truncated |= cut
+            for field in (item.get("fields") or []) + (item.get("inputFields") or []):
+                selection = None
+                if selected == ("viewer",):
+                    selection = ("accounts",)
+                elif selected == ("accounts",):
+                    selection = DATASETS + ("settings",)
+                elif selected == DATASETS + ("settings",) and field["name"] == "settings":
+                    selection = DATASETS
+                for entry in [field] + field.get("args", []):
+                    ref = entry["type"]
+                    while ref.get("ofType") is not None:
+                        ref = ref["ofType"]
+                    if ref.get("name") and ref["kind"] != "SCALAR":
+                        pending.append((ref["name"], selection if entry is field else None))
+        except (KeyError, TypeError, ValueError, RecursionError):
+            return {"status": "BLOCKED", "reason": "ANALYTICS_SCHEMA_MALFORMED"}
     report = {"status": "BLOCKED", "contract": contract}
     if truncated:
         return dict(report, reason="ANALYTICS_TYPE_REF_TRUNCATED")
