@@ -7,7 +7,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "preflight.py"
 ACCOUNT = "a" * 32
-SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
+SHA = "0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51"
 
 
 class PreflightTests(unittest.TestCase):

@@ -69,22 +69,10 @@ def consume(root, expected_digest, node, wrangler, account, token):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-MANIFEST = "bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726"
-BUILD_SHA = "122f5a0c7da0246847a120bf2689168567513c9c"
-
-
 def verify_source(run, asset):
-    if (run.get("id") != 48057359819 or run.get("head_sha") != BUILD_SHA
-            or run.get("head_branch") != "main" or run.get("event") != "workflow_dispatch"
-            or run.get("status") != "completed" or run.get("conclusion") != "success"
-            or run.get("path") != ".github/workflows/meteoradar-release.yml"
-            or run.get("repository", {}).get("full_name") != "IIAKG1991/meteoradar"
-            or type(run.get("run_attempt")) is not int or run["run_attempt"] < 1
-            or asset.get("id") != 16166490851 or asset.get("expired") is not False
-            or asset.get("name") != f"meteoradar-48057359819-{run['run_attempt']}"
-            or asset.get("workflow_run", {}).get("id") != 48057359819
-            or asset.get("workflow_run", {}).get("head_sha") != BUILD_SHA):
-        raise ValueError("BUILD_SOURCE")
+    # The previous release's run/artifact cannot authorize this product revision.
+    # Restore exact run/SHA/attempt/artifact provenance checks with the final pin.
+    raise ValueError("FINAL_ARTIFACT_UNPINNED")
 
 
 def verify_subdomain(api, account):
@@ -94,16 +82,9 @@ def verify_subdomain(api, account):
 
 
 def deploy_artifact(api, root, node, wrangler, account, token):
-    target(account)
-    artifact.verify(root, MANIFEST)
-    verify_subdomain(api, account)
-    # First-create only: a retry after ambiguous publication must use status, not overwrite.
-    settings = target(account).removesuffix("/subdomain") + "/settings"
-    if api("GET", settings, allow_missing=True) is not None:
-        raise ValueError("TARGET_EXISTS")
-    consume(root, MANIFEST, node, wrangler, account, token)
-    verify_subdomain(api, account)
-    verify_public(api, account, True)
+    # Build admission is not update authority. No remote call, artifact access or
+    # consumer invocation until a reviewed final pin AND ownership gate exist.
+    raise ValueError("FINAL_ARTIFACT_UNPINNED")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
