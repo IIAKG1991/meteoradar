@@ -179,6 +179,127 @@ def existing_owner(api, account):
     return namespace
 
 
+def diagnostic_shape(value, fields):
+    """Fixed field names and JSON types only; never copy remote values/keys."""
+    def kind(item):
+        return {dict: "object", list: "array", str: "string", bool: "boolean",
+                int: "number", float: "number", type(None): "null"}.get(type(item), "unknown")
+    return {"expected_type": "object", "actual_type": kind(value), "fields": {
+        key: {"present": isinstance(value, dict) and key in value,
+              "expected_type": expected,
+              "actual_type": kind(value[key]) if isinstance(value, dict) and key in value else "missing"}
+        for key, expected in fields.items()}}
+
+
+def ownership_status(api, account):
+    """Observe the unchanged admission predicates through a GET-only adapter."""
+    if account != ACCOUNT:
+        raise ValueError("ACCOUNT_IDENTITY")
+    prefix = "/accounts/" + account + "/workers/"
+    paths = {prefix + "subdomain": "account-subdomain",
+             prefix + "scripts/meteoradar/settings": "settings",
+             target(account): "switches"}
+    paths.update({prefix + f"durable_objects/namespaces?page={p}&per_page=100": "namespaces"
+                  for p in range(1, 11)})
+    report = {"status": "BLOCKED", "stage": "account-subdomain", "checks": []}
+    namespace = None
+
+    def read_only(method, path, body=None, **kw):
+        nonlocal namespace
+        stage = paths.get(path)
+        if (method != "GET" or stage is None or body is not None
+                or kw != ({"envelope": True} if stage == "namespaces" else {})):
+            raise ValueError("DIAGNOSTIC_REQUEST_REJECTED")
+        report["stage"] = stage
+        check = {"stage": stage}
+        report["checks"].append(check)
+        try:
+            data = api("GET", path, **kw)
+        except (ValueError, OSError, KeyError, AttributeError, TypeError):
+            raise ValueError("API_UNAVAILABLE_OR_MALFORMED") from None
+        if stage == "account-subdomain":
+            check.update(diagnostic_shape(data, {"subdomain": "string"}))
+            check["subdomain_equal"] = isinstance(data, dict) and data.get("subdomain") == "iiakg"
+        elif stage == "settings":
+            config = artifact.release_config()
+            check.update(diagnostic_shape(data, {"compatibility_date": "string",
+                         "compatibility_flags": "array", "bindings": "array"}))
+            if isinstance(data, dict):
+                for key in ("compatibility_date", "compatibility_flags"):
+                    check[key + "_equal"] = data.get(key) == config.get(key, [])
+                bindings = data.get("bindings")
+                if isinstance(bindings, list):
+                    check["binding_count"] = min(len(bindings), 1001)
+                    check["bindings"] = {}
+                    for name in ("ASSETS", "UPSTREAM_LIMITS", "UPSTREAM_BUDGET"):
+                        matches = [b for b in bindings if isinstance(b, dict) and b.get("name") == name]
+                        item = {"count": min(len(matches), 1001)}
+                        check["bindings"][name] = item
+                        if len(matches) != 1:
+                            continue
+                        binding = matches[0]
+                        fields = {"name": "string", "type": "string"}
+                        if name == "ASSETS":
+                            item["equal"] = binding == {"name": name, "type": "assets"}
+                        elif name == "UPSTREAM_LIMITS":
+                            fields["text"] = "string"
+                            item["equal"] = binding == {"name": name, "type": "plain_text",
+                                                       "text": config["vars"][name]}
+                        else:
+                            fields.update(namespace_id="string", class_name="string",
+                                          script_name="string|null", environment="string|null")
+                            namespace = binding.get("namespace_id")
+                            item.update(namespace_id_valid=isinstance(namespace, str) and
+                                        re.fullmatch(r"[a-f0-9]{32}", namespace) is not None,
+                                        type_equal=binding.get("type") == "durable_object_namespace",
+                                        class_name_equal=binding.get("class_name") == "UpstreamBudget",
+                                        script_name_allowed=binding.get("script_name") in (None, "meteoradar"),
+                                        environment_allowed=binding.get("environment") in (None, ""),
+                                        known_fields_only=binding.keys() <= fields.keys())
+                        item.update(diagnostic_shape(binding, fields))
+        elif stage == "namespaces":
+            check.update(diagnostic_shape(data, {"result": "array", "result_info": "object"}))
+            if isinstance(data, dict):
+                info = data.get("result_info")
+                fields = {key: "number" for key in ("page", "per_page", "count", "total_count", "total_pages")}
+                check["result_info"] = diagnostic_shape(info, fields)
+                check["pagination"] = {key: info[key] for key in fields
+                    if isinstance(info, dict) and key in info
+                    and type(info[key]) is int and 0 <= info[key] <= 1000}
+                check["known_pagination_fields_only"] = isinstance(info, dict) and info.keys() <= fields.keys()
+                entries = data.get("result")
+                if isinstance(entries, list):
+                    check["entry_count"] = min(len(entries), 1001)
+                    matches = [e for e in entries if isinstance(e, dict) and e.get("id") == namespace]
+                    check["matched_namespace"] = bool(matches)
+                    check["match_count"] = min(len(matches), 1001)
+                    if len(matches) == 1:
+                        entry = matches[0]
+                        check["owner"] = diagnostic_shape(entry, {"id": "string", "script": "string",
+                                                                 "class": "string", "use_sqlite": "boolean"})
+                        check["owner"].update(script_equal=entry.get("script") == "meteoradar",
+                            class_equal=entry.get("class") == "UpstreamBudget",
+                            use_sqlite_equal=entry.get("use_sqlite") is True)
+        else:
+            check.update(diagnostic_shape(data, {"enabled": "boolean", "previews_enabled": "boolean"}))
+            if isinstance(data, dict):
+                check.update(enabled_equal=data.get("enabled") is True,
+                             previews_enabled_equal=data.get("previews_enabled") is False)
+        return data
+
+    try:
+        existing_owner(read_only, account)
+    except (ValueError, OSError, KeyError, AttributeError, TypeError) as error:
+        reasons = {"ACCOUNT_SUBDOMAIN", "TARGET_SETTINGS", "TARGET_BINDINGS",
+                   "NAMESPACE_INVENTORY", "NAMESPACE_OWNER", "PUBLIC_SWITCHES_UNVERIFIED",
+                   "API_UNAVAILABLE_OR_MALFORMED", "DIAGNOSTIC_REQUEST_REJECTED"}
+        reason = error.args[0] if error.args else None
+        report["reason"] = reason if isinstance(reason, str) and reason in reasons else "OWNERSHIP_RESPONSE_MALFORMED"
+    else:
+        report.update(status="PASS", reason="OWNERSHIP_VERIFIED")
+    return report
+
+
 class UpdateUnconfirmed(ValueError):
     def __init__(self, receipt):
         super().__init__("UPDATE_UNCONFIRMED")
@@ -248,7 +369,7 @@ def api_request(method, path, body, token, allow_missing=False, envelope=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["manual-off", "status", "deploy", "verify-source"])
+    parser.add_argument("mode", choices=["manual-off", "status", "ownership-status", "deploy", "verify-source"])
     parser.add_argument("--root", type=Path)
     parser.add_argument("--node", type=Path)
     parser.add_argument("--wrangler", type=Path)
@@ -291,6 +412,10 @@ def main():
                 "artifact_id": ARTIFACT_ID, "manifest_sha256": MANIFEST,
                 "verified_account": account, "target": "meteoradar.iiakg.workers.dev",
                 **result}, sort_keys=True))
+            return 0 if result["status"] == "PASS" else 2
+        if args.mode == "ownership-status":
+            result = ownership_status(api, account)
+            print(json.dumps(result, sort_keys=True))
             return 0 if result["status"] == "PASS" else 2
         if args.mode == "status":
             print(json.dumps(public_status(api, account), sort_keys=True))

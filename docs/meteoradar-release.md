@@ -82,6 +82,41 @@ it is not proof of artifact installation and does not authorize another deploy.
 An authorized `manual-off` disables workers.dev/previews without deleting DO data;
 it is not rollback. No automatic retry or rollback is implemented.
 
+## Current ownership diagnosis — 2026-12-08
+
+Main reports UPDATE run **48087291407**, job **147551217195**, failed with generic
+BLOCKED and no receipt. Actual consumer execution remains **UNKNOWN**; this is
+not proof of a historical version-ID or migration_tag failure. Do not retry deploy.
+Artifact **16177912470** / build **48082029844** and the external manifest above
+are retained unchanged; no rebuild.
+
+New manual `mode=ownership-status` uses the Python-only status job after the
+existing workflow/revision/token guards and exact UPDATE account identity guard.
+It invokes the unchanged `existing_owner` predicates through a strict GET-only
+endpoint allowlist: account-subdomain → settings → namespaces → switches.
+It stops at the first failing current gate and emits sanitized JSON, exit 2 on
+BLOCKED or 0 on PASS. No consumer, switch write, GraphQL, auth probe, DO object
+read, deploy retry or permission change. Existing `status` still reads switches only.
+
+Output includes fixed stage/reason codes; expected/actual JSON types and presence
+of known fields; equality/allowlist booleans; counts capped at 1001; and only
+integer pagination metadata in 0..1000. Remote values/keys, namespace IDs, foreign
+entries, bodies and exception text are omitted. API errors use a fixed code;
+malformed predicate inputs use OWNERSHIP_RESPONSE_MALFORMED. Prior sanitized
+checks remain available. A PASS proves current ownership predicates only, not
+which artifact is installed or whether the earlier consumer ran.
+
+Main's existing tracker is outside this checkout: record this diagnostic handoff
+there, leaving live diagnosis/release UNKNOWN until separately reviewed and run.
+Independent QA/new-SHA CI remain gates. No live CF, dispatch, merge or deploy was
+performed while implementing this diagnostic.
+
+Author verification: RED showed the missing diagnostic/CLI mode; GREEN passed
+9 diagnostic tests and the complete 80-test offline service suite on Python
+3.13.5. All 9 workflow multiline shell blocks passed `bash -n`; `git diff --check`
+passed. CI's pinned Python 3.11.14 and independent QA remain unverified here.
+Product tests/build were not repeated; the retained artifact was not rebuilt.
+
 ## Offline evidence and remaining gates
 
 Targeted author verification: release consumer/workflow guard regressions and new
@@ -93,9 +128,10 @@ blocks pass bash -n. These are author tests, not independent QA. Product suites 
 previously passing service suites were not rerun per operator no-repeat instruction.
 No live CF calls, dispatch, new build, merge or deployment occurred here.
 
-Remaining: independent Main review/QA and exact-new-SHA service CI, merge, check
-artifact remains available, authorized main `mode=deploy` with approved product
-SHA, live ownership checks and readback, then browser acceptance. No second tracker
+Remaining: independent Main review/QA and exact-new-SHA service CI, merge, then
+separately authorized read-only `mode=ownership-status` for the current failing
+gate. Keep consumer execution UNKNOWN and do not retry deploy from this report.
+Any subsequent release decision and browser acceptance remain with Main. No second tracker
 is created; Main's existing tracker is outside this checkout and must receive this
 handoff. The release phase is updated here, not marked live-complete.
 
