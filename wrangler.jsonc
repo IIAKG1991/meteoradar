@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meteoradar",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-01-14",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+  },
+  "vars": { "UPSTREAM_LIMITS": "{\"minute\":300,\"hour\":2500,\"day\":9000}" },
+  "durable_objects": {
+    "bindings": [{ "name": "UPSTREAM_BUDGET", "class_name": "UpstreamBudget" }],
+  },
+  "migrations": [
+    { "tag": "upstream-budget-v1", "new_sqlite_classes": ["UpstreamBudget"] },
+  ],
+  "workers_dev": true,
+  "upload_source_maps": false,
+}

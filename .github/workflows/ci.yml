@@ -1,0 +1,58 @@
+name: Local-equivalent CI
+
+# Do not publish until Main authorizes runs against verified free quota or a stopping $0 cap.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+    inputs:
+      free_quota_confirmed:
+        description: "Free quota or stopping $0 spending cap verified for this run"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meteoradar-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.free_quota_confirmed) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      METEORADAR_LIVE: "0"
+      WRANGLER_SEND_METRICS: "false"
+      CHECKED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ env.CHECKED_SHA }}
+      - name: Verify and log checked SHA
+        run: |
+          printf 'Checked SHA: %s\n' "$CHECKED_SHA"
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check formatting
+        run: |
+          npm run format:check
+          npx --no-install prettier --check .github/workflows/ci.yml
+      - name: Lint, typecheck, unit, build and Worker dry-run
+        run: npm run check
+      - name: SQLite DO runtime tests (local workerd, fixture outbound)
+        run: node --test tests/runtime/quota.test.mjs
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser tests (recorded fixtures only)
+        run: npm run test:e2e -- tests/e2e/weather.spec.ts tests/e2e/delivery.spec.ts --max-failures=1

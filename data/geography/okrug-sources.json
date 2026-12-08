@@ -1,0 +1,122 @@
+[
+  {
+    "id": 162903,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/162903/full.json",
+    "fetchedAt": "2026-12-04T06:52:11.983913+00:00",
+    "sha256": "43a42aa76f179853e7114a3c8eb9688f269f4d7bf5fb08398c1cd4409112a550",
+    "bytes": 232627,
+    "relationVersion": 85,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "272ab1b9fd449ebca5e88ad55b50bfb8218c6f272517d18dffc4f46e94267a46"
+  },
+  {
+    "id": 226149,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/226149/full.json",
+    "fetchedAt": "2026-12-04T06:52:12.670763+00:00",
+    "sha256": "cf83a62f10b70c98df9a1aebf9ec8e48a785c5100e7388ce3d7c8f86776eca90",
+    "bytes": 583894,
+    "relationVersion": 194,
+    "relationTimestamp": "2026-11-15T16:49:56Z",
+    "storedSha256": "ec9e568bd294fb92b1fda1a421c301ee8bf22c867451f6732f88a8feb27de4dd"
+  },
+  {
+    "id": 446092,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/446092/full.json",
+    "fetchedAt": "2026-12-04T06:52:13.368547+00:00",
+    "sha256": "8ee29c6fea703bab0a15b5832557cd13fa379b38d995592613b9856ba6e35df3",
+    "bytes": 571843,
+    "relationVersion": 109,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "0617883538ddcc49e2ac002a04abe85d0b6b83dc2ce74b49cb5b9584232a9223"
+  },
+  {
+    "id": 1252558,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1252558/full.json",
+    "fetchedAt": "2026-12-04T06:52:14.104804+00:00",
+    "sha256": "3cac048d1ecd6a33295e6f11dc550b49c0ba0fbb8afd6a37793068fd2e5a8782",
+    "bytes": 281388,
+    "relationVersion": 106,
+    "relationTimestamp": "2026-12-01T22:51:25Z",
+    "storedSha256": "bdab61ab8529149a6251bc597af9ffbd30a1a2f253cde9287535538f15cc79c3"
+  },
+  {
+    "id": 1278703,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1278703/full.json",
+    "fetchedAt": "2026-12-04T06:52:14.766119+00:00",
+    "sha256": "105fb7fb35e22996514ce9609026bd3bbc11bb030df208931977295979599190",
+    "bytes": 241406,
+    "relationVersion": 92,
+    "relationTimestamp": "2026-10-18T17:35:59Z",
+    "storedSha256": "44341af98420f43ac4b66849dd1fda241c88bf0350cc08b27e67eaa033dd6a19"
+  },
+  {
+    "id": 1282181,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1282181/full.json",
+    "fetchedAt": "2026-12-04T06:52:15.421739+00:00",
+    "sha256": "ce7749b726662a868e8407b2929ea8dae91de356e7bc596695efc9f8a073a77a",
+    "bytes": 287650,
+    "relationVersion": 114,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "33b1190f301e25cc7318ef50f598a94dd33fd0fb6b42a161a480666b3cbfee49"
+  },
+  {
+    "id": 1304596,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1304596/full.json",
+    "fetchedAt": "2026-12-04T06:52:15.964636+00:00",
+    "sha256": "bc0916f2da539bbbda1e659ac5528473a0e5dcc502365a1377e6704377625cf2",
+    "bytes": 396882,
+    "relationVersion": 85,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "28476ba0420cd383b1080201a1a1181f3f4837ebba2c3fd41571bd5102d30d18"
+  },
+  {
+    "id": 1320234,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1320234/full.json",
+    "fetchedAt": "2026-12-04T06:52:16.575945+00:00",
+    "sha256": "47095c6fa727c35fe846f15aa8a7f592d2746aca39e967d0a3f94271826ae969",
+    "bytes": 247495,
+    "relationVersion": 89,
+    "relationTimestamp": "2026-12-01T22:51:25Z",
+    "storedSha256": "c274e5d2f0d982da474d5a1a01bebff13232b872b6f29f642e164c3cbf569c19"
+  },
+  {
+    "id": 1320358,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/1320358/full.json",
+    "fetchedAt": "2026-12-04T06:52:17.152871+00:00",
+    "sha256": "23c9e97e07c2094b8b495c2987f9eba89fc5b3ecb8152c64ba6f449ab8218ea1",
+    "bytes": 305380,
+    "relationVersion": 26,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "59424a6d001556a65bd782dfe3ace7622fbf43f0adca0f3a40997c396e48a8e2"
+  },
+  {
+    "id": 2162196,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/2162196/full.json",
+    "fetchedAt": "2026-12-04T06:52:17.747722+00:00",
+    "sha256": "d84e6cf7f23ab5aa8d5d8a4fe0d0b6727b12bdf4b3727171374909af973133d0",
+    "bytes": 390423,
+    "relationVersion": 137,
+    "relationTimestamp": "2026-11-29T14:22:39Z",
+    "storedSha256": "8cabf0baea8096e024c96a436e861c2d012d4af33594a9a467f73fb7087156e2"
+  },
+  {
+    "id": 2263058,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/2263058/full.json",
+    "fetchedAt": "2026-12-04T06:52:18.404832+00:00",
+    "sha256": "2c6d2b7366770296b05ac698eedd45a8c91c4adff1152da08442ba8170dc74b2",
+    "bytes": 511088,
+    "relationVersion": 73,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "fb13eb47902459649b63bc5d49801c0455269b927c611da48b8d6e0192c1f4e5"
+  },
+  {
+    "id": 2263059,
+    "url": "https://api.openstreetmap.org/api/0.6/relation/2263059/full.json",
+    "fetchedAt": "2026-12-04T06:52:19.038802+00:00",
+    "sha256": "9d737f1e75e8db582521b902e3fad083cb1c4691c32787adf4aab200764e484c",
+    "bytes": 275580,
+    "relationVersion": 51,
+    "relationTimestamp": "2026-10-08T20:25:35Z",
+    "storedSha256": "31a877729b9a64e8f15344173dcf028a19fb348f13a4636738600b00b8d91c1b"
+  }
+]

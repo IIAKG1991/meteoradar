@@ -1,0 +1,1819 @@
+{
+  "version": "osm-191edf5b61901f32",
+  "locations": [
+    {
+      "id": "osm-162903",
+      "name": "Северный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.85589271253242,
+      "longitude": 37.52685799266625,
+      "relationId": 162903,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-226149",
+      "name": "Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.69346997336273,
+      "longitude": 37.463617003224165,
+      "relationId": 226149,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-446092",
+      "name": "Северо-Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.81744365673143,
+      "longitude": 37.434163355480194,
+      "relationId": 446092,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1252558",
+      "name": "Северо-Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.852403476980975,
+      "longitude": 37.62454563935584,
+      "relationId": 1252558,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1278703",
+      "name": "Юго-Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.68931512329026,
+      "longitude": 37.75697455820543,
+      "relationId": 1278703,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1282181",
+      "name": "Южный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.61802153983269,
+      "longitude": 37.64431106967661,
+      "relationId": 1282181,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1304596",
+      "name": "Юго-Западный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.63166816240005,
+      "longitude": 37.53536722006912,
+      "relationId": 1304596,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1320234",
+      "name": "Восточный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.7941556231163,
+      "longitude": 37.77157780978012,
+      "relationId": 1320234,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-1320358",
+      "name": "Зеленоградский административный округ",
+      "cityId": "moscow",
+      "latitude": 55.987404858593756,
+      "longitude": 37.185481260156244,
+      "relationId": 1320358,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2162196",
+      "name": "Центральный административный округ",
+      "cityId": "moscow",
+      "latitude": 55.76017545044707,
+      "longitude": 37.63789164813995,
+      "relationId": 2162196,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2263058",
+      "name": "Новомосковский административный округ",
+      "cityId": "moscow",
+      "latitude": 55.55758294641456,
+      "longitude": 37.21673700451546,
+      "relationId": 2263058,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-2263059",
+      "name": "Троицкий административный округ",
+      "cityId": "moscow",
+      "latitude": 55.379631968964006,
+      "longitude": 37.27168955100747,
+      "relationId": 2263059,
+      "parentRelationId": 102269,
+      "territoryType": "округ",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской округ"
+    },
+    {
+      "id": "osm-337424",
+      "name": "Колпинский район",
+      "cityId": "spb",
+      "latitude": 59.77005766447335,
+      "longitude": 30.590966340597912,
+      "relationId": 337424,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-338635",
+      "name": "Пушкинский район",
+      "cityId": "spb",
+      "latitude": 59.73977109631175,
+      "longitude": 30.411257919653515,
+      "relationId": 338635,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-338636",
+      "name": "Московский район",
+      "cityId": "spb",
+      "latitude": 59.84437064719429,
+      "longitude": 30.327817432465743,
+      "relationId": 338636,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-363103",
+      "name": "Красносельский район",
+      "cityId": "spb",
+      "latitude": 59.83309731921158,
+      "longitude": 30.153049126477814,
+      "relationId": 363103,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-367375",
+      "name": "Петродворцовый район",
+      "cityId": "spb",
+      "latitude": 59.89859087794227,
+      "longitude": 29.75375705839195,
+      "relationId": 367375,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-368287",
+      "name": "Невский район",
+      "cityId": "spb",
+      "latitude": 59.893457355153274,
+      "longitude": 30.456284886684788,
+      "relationId": 368287,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-369514",
+      "name": "Фрунзенский район",
+      "cityId": "spb",
+      "latitude": 59.84803556851273,
+      "longitude": 30.399773691306304,
+      "relationId": 369514,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114193",
+      "name": "Адмиралтейский район",
+      "cityId": "spb",
+      "latitude": 59.91956802314911,
+      "longitude": 30.30238733793488,
+      "relationId": 1114193,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114252",
+      "name": "Василеостровский район",
+      "cityId": "spb",
+      "latitude": 59.93905587113799,
+      "longitude": 30.256792809129326,
+      "relationId": 1114252,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114354",
+      "name": "Выборгский район",
+      "cityId": "spb",
+      "latitude": 60.05367200979728,
+      "longitude": 30.334816223778155,
+      "relationId": 1114354,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114806",
+      "name": "Калининский район",
+      "cityId": "spb",
+      "latitude": 60.01559925626144,
+      "longitude": 30.402596116826633,
+      "relationId": 1114806,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114809",
+      "name": "Кировский район",
+      "cityId": "spb",
+      "latitude": 59.87282893903999,
+      "longitude": 30.26490590188866,
+      "relationId": 1114809,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114895",
+      "name": "Красногвардейский район",
+      "cityId": "spb",
+      "latitude": 59.97361448260841,
+      "longitude": 30.47103815562782,
+      "relationId": 1114895,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114902",
+      "name": "Центральный район",
+      "cityId": "spb",
+      "latitude": 59.93310467479094,
+      "longitude": 30.36990272691193,
+      "relationId": 1114902,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1114905",
+      "name": "Петроградский район",
+      "cityId": "spb",
+      "latitude": 59.96455300627137,
+      "longitude": 30.297765559304796,
+      "relationId": 1114905,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1115082",
+      "name": "Кронштадтский район",
+      "cityId": "spb",
+      "latitude": 59.992572999649056,
+      "longitude": 29.76452485179138,
+      "relationId": 1115082,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1115366",
+      "name": "Курортный район",
+      "cityId": "spb",
+      "latitude": 60.08649143996162,
+      "longitude": 30.014220672895444,
+      "relationId": 1115366,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    },
+    {
+      "id": "osm-1115367",
+      "name": "Приморский район",
+      "cityId": "spb",
+      "latitude": 60.02283541303786,
+      "longitude": 30.264248355036163,
+      "relationId": 1115367,
+      "parentRelationId": 337422,
+      "territoryType": "район",
+      "adminLevel": "5",
+      "osmStatus": "ru:внутригородской район"
+    }
+  ],
+  "legacyParents": [
+    {
+      "from": "osm-446079",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445298",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446082",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446078",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445285",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445297",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445278",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445275",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445277",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445273",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445283",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445281",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445280",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445276",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445274",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445299",
+      "to": "osm-162903",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446114",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-240229",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-226927",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257472",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446117",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292749",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292679",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446115",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446116",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292731",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446112",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446111",
+      "to": "osm-226149",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-442741",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-442733",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446081",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445279",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-434560",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-428431",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-431464",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446080",
+      "to": "osm-446092",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250526",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446083",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252465",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446085",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252424",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446084",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252448",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250724",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1252407",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250619",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445282",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446272",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1250618",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446086",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-445284",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446087",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-446271",
+      "to": "osm-1252558",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-548619",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455208",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-444812",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278064",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455203",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455222",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255577",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278046",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455451",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255563",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455184",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1278096",
+      "to": "osm-1278703",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950639",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950658",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-531287",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281209",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-444908",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-531264",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455528",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535655",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455460",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535662",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-455539",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-456807",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950641",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-535680",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951305",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-950664",
+      "to": "osm-1282181",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281220",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281648",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292286",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-952191",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292211",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281702",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1292499",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257455",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951336",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1281263",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257403",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-951334",
+      "to": "osm-1304596",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319060",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-574667",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255704",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255775",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319142",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319263",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319245",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255576",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1319078",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1298976",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255602",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299013",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299106",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255680",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1299031",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-364551",
+      "to": "osm-1320234",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320371",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320566",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320570",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320510",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1320424",
+      "to": "osm-1320358",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257484",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2162195",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255942",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257218",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-364001",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275551",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275608",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1257786",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1255987",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1275627",
+      "to": "osm-2162196",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1703095",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380708",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380704",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-380705",
+      "to": "osm-2263058",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1703093",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2092922",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-1693596",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    },
+    {
+      "from": "osm-2092925",
+      "to": "osm-2263059",
+      "verified": true,
+      "provenance": {
+        "source": "OSM children-metadata.json; membership 12/12 and 132/132 cross-checked against 384-РМ via cntd (Main)",
+        "revision": "saved OSM hierarchy 2026-12-02; reference use approved 2026-12-04",
+        "effectiveDate": "2026-12-02",
+        "legalAccuracy": false
+      }
+    }
+  ]
+}
