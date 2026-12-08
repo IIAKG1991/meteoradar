@@ -109,3 +109,12 @@ UTC внутри, Europe/Moscow на экране. Различать valid time
 - Статус: локальные targeted regressions; не готовность safe deploy. Новый CI sealed artifact/digest и независимый QA ещё требуются.
 - Следующие gates: Main получает live bounded contract/settings evidence, затем подтверждает metric mapping и реальные usage queries (локально live contract отсутствует). Не выдавать schema или synthetic fixtures за usage.
 - Далее: same-run sealed artifact и credential-isolated consumption; account identity сверить с прежним preflight evidence; routes/domain verification только meteoradar; deploy не подключать до достаточных gates. Wrangler 4.170.0 и версии Actions не изменены.
+
+
+### Tracker: malformed schema diagnostics, 2026-12-08
+- База `122f5a0c7da0246847a120bf2689168567513c9c`; PR #5 merged, эта коррекция — новый Draft PR.
+- Service-only: root/type stage, request ordinal, validated requested type name, fixed violation + bounded shape-only evidence; сохранение sanitized partial contract. API syntax, 2 MB/64 types, failclosed и guards неизменны.
+- Targeted offline regressions: root/type missing/null/wrong-shape/name-mismatch, args=null, SECRET exclusion, partial contract и last-response bytes. Не независимый QA.
+- Live ready `48057354073`: HTTP 200, malformed, bytes_read=313 относится только к последнему ответу. Причина UNKNOWN; auth/лимит не установлены.
+- Сохранить build `48057359819` / artifact `16166490851`, product `cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`, Node 24.22.3, manifest digest `bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726`; без пересборки.
+- Далее Main: независимый QA существующим qa-engineer, CI и разрешённые live gates. Developer здесь не делает merge/dispatch/liveCF/deploy и не меняет product/security/tokens/budget.

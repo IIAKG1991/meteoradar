@@ -93,7 +93,8 @@ same-run digest через trusted job output, установить Wrangler д�
   Запрос раскрывает 8 уровней ofType; каждый возвращённый type ref проверяется.
   Оставшийся LIST/NON_NULL без вложенного типа даёт TYPE_REF_TRUNCATED, не PASS.
   При недостающем dataset валидный sanitized contract остаётся в BLOCKED report.
-  При malformed структуре contract не публикуется. Сохраняются только выбранные
+  При malformed структуре сохраняется только ранее санитизированный partial
+  contract; текущий повреждённый тип не публикуется. Сохраняются только выбранные
   schema fields, не descriptions, remote errors или произвольные response keys.
   Это не доказательство полного schema/settings/usage coverage. По достаточному
   результату разрешённого read-only запуска можно подготовить конкретные
@@ -152,3 +153,25 @@ Account boundary (O2): маршруты жёстко ограничены script
 Перед реальным manual-off Main должен сверить variable с уже закреплённым account
 evidence; смена account требует отдельного review, не повторной token verification
 по умолчанию. Новых token/API calls здесь не было.
+
+
+## Диагностика malformed schema — 2026-12-08
+
+База коррекции: `122f5a0c7da0246847a120bf2689168567513c9c` (PR #5 merged).
+Readiness malformed report теперь включает stage (`queryType` / `__type`),
+request_ordinal (1-based, root = 1), проверенное запрошенное type_name для
+`__type`, HTTP status и фиксированный violation (`missing`, `null`, `wrong-shape`,
+`name-mismatch`). Shape содержит только фиксированные известные ключи и метки
+missing/null/JSON type для контейнера нарушения, без значений, remote keys,
+raw body или exception text. Ранее санитизированный partial contract сохраняется;
+незавершённый тип не добавляется. Fail-closed, 2 MB, 64 types и запросы неизменны.
+
+Main evidence: ready `48057354073`, HTTP 200 / ANALYTICS_SCHEMA_MALFORMED /
+bytes_read 313. Это размер **последнего ответа**, не сумма запросов; live причина
+остаётся UNKNOWN, не доказательство auth/лимита. Нового live запуска здесь нет.
+Сохранён build `48057359819`, artifact `16166490851`, product
+`cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe`, Node 24.22.3, manifest SHA256
+`bd6ac9d26895edf8d06bbcc442340824c9496f6336f94003dd68997beaea8726`.
+Пересборка/перенос artifact не выполнялись. Targeted offline regressions покрывают
+root/type violations, partial preservation, SECRET redaction и last-response
+bytes. Независимые QA/CI и live диагностика — следующие gates Main; не deploy PASS.
