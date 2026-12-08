@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
+SHA = "0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51"
 REQUIRED_FILES = {"wrangler.json", "bundle/worker.js", "dist/index.html"}
 FAILURE_REASONS = {
     "ARTIFACT_ROOT", "ARTIFACT_LINK_OR_SPECIAL_FILE",

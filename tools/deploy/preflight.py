@@ -7,7 +7,7 @@ import subprocess
 import urllib.error
 import urllib.request
 
-EXPECTED_SHA = "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe"
+EXPECTED_SHA = "0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51"
 TARGET = "meteoradar"
 
 

@@ -62,7 +62,7 @@ class ReleaseTests(unittest.TestCase):
             (root / "dist/index.html").write_text("ok")
             artifact = self.m.artifact
             (root / "wrangler.json").write_text(json.dumps(artifact.release_config()))
-            digest = artifact.seal(root, "cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "v24.1.0")
+            digest = artifact.seal(root, "0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "v24.1.0")
             wrangler = Path(tmp) / "wrangler"
             (wrangler / "bin").mkdir(parents=True)
             (wrangler / "package.json").write_text('{"version":"4.170.0"}')
@@ -97,6 +97,23 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("BLOCKED", result.stdout)
             self.assertNotIn("DO_NOT_PRINT", result.stdout + result.stderr)
 
+    def test_workflow_guard_allows_new_build_but_blocks_old_sha_and_deploy(self):
+        workflow = (SCRIPT.parents[2] / ".github/workflows/meteoradar-release.yml").read_text()
+        guard = workflow.split("        run: |\n", 1)[1].split("\n\n", 1)[0]
+        guard = "\n".join(line[10:] for line in guard.splitlines())
+        for sha, mode, allowed in (
+                ("0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "build", True),
+                ("cb440ace1e11f20eccd4c0a838fe5e6c2141b6fe", "build", False),
+                ("0fbc12a2a5bdc4aa1b1fd2aa5637446e50aa9a51", "deploy", False)):
+            with self.subTest(sha=sha, mode=mode):
+                result = subprocess.run(["bash", "-c", guard], capture_output=True,
+                    env={"PATH": "/usr/bin:/bin", "REQUESTED_SHA": sha, "MODE": mode,
+                         "GITHUB_EVENT_NAME": "workflow_dispatch",
+                         "GITHUB_REPOSITORY": "IIAKG1991/meteoradar",
+                         "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "a"*40,
+                         "GITHUB_WORKFLOW_SHA": "a"*40}, timeout=5)
+                self.assertEqual(result.returncode == 0, allowed)
+
     def test_api_errors_never_expose_remote_text(self):
         with patch.object(self.m.urllib.request, "build_opener",
                           side_effect=OSError("SECRET")):
@@ -113,50 +130,18 @@ class ReleaseTests(unittest.TestCase):
              "workflow_run": {"id": 48057359819, "head_sha": "122f5a0c7da0246847a120bf2689168567513c9c"}}
         )
 
-    def test_source_rejects_wrong_run_artifact_expiry_and_revision(self):
-        self.assertTrue(hasattr(self.m, "verify_source"), "immutable source gate missing")
+    def test_old_source_cannot_authorize_new_release(self):
         run, asset = self.source()
-        self.m.verify_source(run, asset)
-        for obj, key, wrong in ((run, "id", 1), (run, "head_sha", "a"*40),
-                                (run, "conclusion", "failure"), (run, "event", "pull_request"),
-                                (asset, "id", 2), (asset, "expired", True)):
-            old = obj[key]
-            obj[key] = wrong
-            with self.assertRaises(ValueError):
-                self.m.verify_source(run, asset)
-            obj[key] = old
+        with self.assertRaisesRegex(ValueError, "FINAL_ARTIFACT_UNPINNED"):
+            self.m.verify_source(run, asset)
 
-    def test_deploy_checks_identity_collision_and_readback(self):
-        self.assertTrue(hasattr(self.m, "deploy_artifact"), "authorized consumer missing")
-        calls = []
-        def api(method, path, body=None, **kwargs):
-            calls.append(path)
-            if path.endswith("/workers/subdomain"):
-                return {"subdomain": "iiakg"}
-            if path.endswith("/settings"):
-                return None
-            return {"enabled": True, "previews_enabled": False}
-        with patch.object(self.m.artifact, "verify"), patch.object(self.m, "consume") as consume:
-            self.m.deploy_artifact(api, Path("/release"), Path("/node"), Path("/wrangler"),
-                                   "a"*32, "fake")
-            consume.assert_called_once()
-        self.assertEqual(calls, [
-            "/accounts/"+"a"*32+"/workers/subdomain",
-            "/accounts/"+"a"*32+"/workers/scripts/meteoradar/settings",
-            "/accounts/"+"a"*32+"/workers/subdomain",
-            "/accounts/"+"a"*32+"/workers/scripts/meteoradar/subdomain"])
-
-    def test_deploy_never_overwrites_or_uses_other_subdomain(self):
-        self.assertTrue(hasattr(self.m, "deploy_artifact"), "authorized consumer missing")
-        for identity, existing in (("other", None), ("iiakg", {}), ("iiakg", {"bindings": []})):
-            def api(method, path, body=None, **kwargs):
-                return {"subdomain": identity} if path.endswith("/workers/subdomain") else existing
-            with patch.object(self.m.artifact, "verify"), patch.object(self.m, "consume") as consume:
-                with self.assertRaises(ValueError):
-                    self.m.deploy_artifact(api, Path("/release"), Path("/node"), Path("/wrangler"),
-                                           "a"*32, "fake")
-                consume.assert_not_called()
-
+    def test_unpinned_deploy_stops_before_artifact_network_or_consumer(self):
+        with patch.object(self.m.artifact, "verify") as verify, patch.object(self.m, "consume") as consume:
+            with self.assertRaisesRegex(ValueError, "FINAL_ARTIFACT_UNPINNED"):
+                self.m.deploy_artifact(lambda *a, **k: self.fail("network before pin"),
+                    Path("/release"), Path("/node"), Path("/wrangler"), "a"*32, "fake")
+            verify.assert_not_called()
+            consume.assert_not_called()
 
     def test_only_explicit_missing_script_404_allows_creation(self):
         path = "/accounts/"+"a"*32+"/workers/scripts/meteoradar/settings"
